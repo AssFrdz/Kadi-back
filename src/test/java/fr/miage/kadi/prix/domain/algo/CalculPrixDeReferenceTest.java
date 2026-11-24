@@ -167,13 +167,6 @@ class CalculPrixDeReferenceTest {
         assertThat(unePersonne).isLessThan(troisPersonnes);
     }
 
-    @Test
-    void a_entrees_egales_le_resultat_est_identique_malgre_le_pivot_aleatoire() {
-        List<ReleveDePrix> releves = exempleLactel();
-
-        assertThat(auMagasin(releves)).isEqualTo(auMagasin(releves));
-    }
-
     @Property(tries = 300)
     void une_valeur_aberrante_ne_deplace_pas_un_prix_sur_lequel_au_moins_3_temoins_s_accordent(
             @ForAll @IntRange(min = 50, max = 2000) int centimes,

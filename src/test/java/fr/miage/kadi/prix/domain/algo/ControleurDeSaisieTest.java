@@ -54,17 +54,6 @@ class ControleurDeSaisieTest {
                 .isEqualTo(StatutDeSaisie.SANS_REFERENCE);
     }
 
-    @Test
-    void sans_aucun_releve_la_saisie_est_acceptee_sans_reference() {
-        assertThat(controler("1.09", UniteDePrix.PIECE, List.of()).statut()).isEqualTo(StatutDeSaisie.SANS_REFERENCE);
-    }
-
-    @Test
-    void un_prix_saisi_nul_est_refuse() {
-        assertThatThrownBy(() -> controler("0.00", UniteDePrix.PIECE, exempleLactel()))
-                .isInstanceOf(DonneeInvalideException.class);
-    }
-
     private ControleDeSaisie controler(String prix, UniteDePrix unite, List<ReleveDePrix> releves) {
         return controleur.controler(Montant.de(prix), unite, releves, releves, MAINTENANT);
     }

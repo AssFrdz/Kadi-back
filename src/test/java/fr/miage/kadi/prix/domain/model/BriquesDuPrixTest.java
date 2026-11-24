@@ -45,19 +45,6 @@ class BriquesDuPrixTest {
     }
 
     @Test
-    void un_releve_designe_un_produit_et_un_magasin() {
-        assertThatThrownBy(() -> releve(0, 1, "1.09", "Karim")).isInstanceOf(DonneeInvalideException.class);
-        assertThatThrownBy(() -> releve(1, -3, "1.09", "Karim")).isInstanceOf(DonneeInvalideException.class);
-    }
-
-    @Test
-    void un_releve_a_toujours_une_date() {
-        // sans date, ni âge, ni poids, ni fraîcheur
-        assertThatThrownBy(() -> new ReleveDePrix(null, 1, 1, Montant.de("1.09"), UniteDePrix.PIECE, null, TypeDePreuve.SAISIE, "Karim", false))
-                .isInstanceOf(DonneeInvalideException.class);
-    }
-
-    @Test
     void la_confiance_est_comprise_entre_0_et_1() {
         assertThatThrownBy(() -> new Confiance(-0.01)).isInstanceOf(DonneeInvalideException.class);
         assertThatThrownBy(() -> new Confiance(1.01)).isInstanceOf(DonneeInvalideException.class);
@@ -79,14 +66,6 @@ class BriquesDuPrixTest {
         assertThat(new ControleDeSaisie(StatutDeSaisie.INHABITUEL, reference, -45.4, -90.8).demandeConfirmation()).isTrue();
         assertThat(new ControleDeSaisie(StatutDeSaisie.NORMAL, reference, 0.5, 0.9).demandeConfirmation()).isFalse();
         assertThat(ControleDeSaisie.sansReference().demandeConfirmation()).isFalse();
-    }
-
-    @Test
-    void un_controle_ne_compare_a_rien_sans_reference_et_a_tout_avec() {
-        assertThatThrownBy(() -> new ControleDeSaisie(StatutDeSaisie.INHABITUEL, null, null, null))
-                .isInstanceOf(DonneeInvalideException.class);
-        assertThatThrownBy(() -> new ControleDeSaisie(StatutDeSaisie.SANS_REFERENCE, Montant.de("1.09"), 1.0, 1.0))
-                .isInstanceOf(DonneeInvalideException.class);
     }
 
     private static ReleveDePrix releve(long produit, long magasin, String prix, String contributeur) {

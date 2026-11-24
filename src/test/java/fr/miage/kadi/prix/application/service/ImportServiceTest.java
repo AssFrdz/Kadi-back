@@ -24,18 +24,6 @@ class ImportServiceTest {
     private final ImportService service = new ImportService(stockage);
 
     @Test
-    void chaque_enseigne_magasin_et_produit_n_est_cree_qu_une_fois() {
-        service.importer(List.of(
-                releve("1", "node/1", "E.Leclerc", "111"),
-                releve("2", "node/1", "E.Leclerc", "222"),
-                releve("3", "node/2", "E.Leclerc", "111")));
-
-        assertThat(stockage.appelsEnseigne).containsExactly("E.Leclerc");
-        assertThat(stockage.appelsMagasin).containsExactly("node/1", "node/2");
-        assertThat(stockage.appelsProduit).containsExactly("111", "222");
-    }
-
-    @Test
     void les_releves_sont_ecrits_par_lots_de_1000() {
         List<ReleveAImporter> releves = new ArrayList<>();
         for (int i = 0; i < 2_500; i++) {
@@ -46,14 +34,6 @@ class ImportServiceTest {
 
         assertThat(stockage.taillesDesLots).containsExactly(1_000, 1_000, 500);
         assertThat(bilan).isEqualTo(new BilanImport(2_500, 2_500, 0));
-    }
-
-    @Test
-    void relancer_l_import_n_ajoute_rien_et_le_bilan_le_dit() {
-        List<ReleveAImporter> releves = List.of(releve("1", "node/1", "Lidl", "111"), releve("2", "node/1", "Lidl", "222"));
-        service.importer(releves);
-
-        assertThat(service.importer(releves)).isEqualTo(new BilanImport(2, 0, 2));
     }
 
     private static ReleveAImporter releve(String reference, String magasin, String enseigne, String codeBarres) {

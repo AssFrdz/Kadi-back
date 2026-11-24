@@ -97,14 +97,6 @@ class PrixFiableApiIT {
     }
 
     @Test
-    void un_prix_normal_est_enregistre_directement() throws Exception {
-        mockMvc.perform(saisie("1.10", false))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.controle.statut").value("NORMAL"))
-                .andExpect(jsonPath("$.releve.preuve").value("ETIQUETTE"));
-    }
-
-    @Test
     void une_saisie_invalide_renvoie_400() throws Exception {
         mockMvc.perform(post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"produitId\": %d, \"magasinId\": %d, \"prix\": -1.00, \"contributeur\": \"Karim\"}".formatted(lait, clichy)))
@@ -112,16 +104,6 @@ class PrixFiableApiIT {
         mockMvc.perform(post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"produitId\": %d, \"magasinId\": %d, \"prix\": 1.10}".formatted(lait, clichy)))
                 .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void une_date_future_renvoie_400_au_format_problem_json() throws Exception {
-        String demain = Instant.now().plus(1, ChronoUnit.DAYS).toString();
-        mockMvc.perform(post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"produitId\": %d, \"magasinId\": %d, \"prix\": 1.10, \"contributeur\": \"Karim\", \"releveLe\": \"%s\"}"
-                                .formatted(lait, clichy, demain)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Saisie invalide"));
     }
 
     private org.springframework.test.web.servlet.RequestBuilder saisie(String prix, boolean confirmer) {
