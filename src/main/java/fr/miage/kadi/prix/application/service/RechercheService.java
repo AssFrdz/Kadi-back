@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** Recherche provisoire : découpe le texte tapé en mots, puis les cherche tous dans les noms. */
+/** Recherche de magasins : découpe le texte tapé en mots, puis les cherche tous dans les noms. */
 public class RechercheService implements RechercherPourLaSaisie {
 
     static final int LIMITE = 20;
@@ -16,19 +16,6 @@ public class RechercheService implements RechercherPourLaSaisie {
 
     public RechercheService(CatalogueDeRecherche catalogue) {
         this.catalogue = catalogue;
-    }
-
-    @Override
-    public List<ProduitTrouve> produits(String recherche) {
-        String texte = nettoyer(recherche);
-        if (texte.length() < 2) {
-            return List.of();
-        }
-        // un code-barres se tape en chiffres seulement : correspondance exacte
-        if (texte.matches("[0-9]{6,14}")) {
-            return catalogue.produitDeCodeBarres(texte);
-        }
-        return catalogue.produitsContenant(mots(texte), LIMITE);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package fr.miage.kadi.prix.adapter.out.persistence;
 
 import fr.miage.kadi.prix.application.port.in.RechercherPourLaSaisie.MagasinTrouve;
-import fr.miage.kadi.prix.application.port.in.RechercherPourLaSaisie.ProduitTrouve;
 import fr.miage.kadi.prix.application.port.out.CatalogueDeRecherche;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Recherche provisoire en SQL : chaque mot doit apparaître dans le nom (LIKE, insensible à la casse).
+ * Recherche de magasins en SQL : chaque mot doit apparaître dans le nom ou l'enseigne (LIKE, insensible à la casse).
  * Les mots sont passés en paramètres, jamais concaténés dans la requête (pas d'injection SQL).
  */
 @Component
@@ -19,23 +18,6 @@ class CatalogueDeRechercheJdbc implements CatalogueDeRecherche {
 
     CatalogueDeRechercheJdbc(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
-    }
-
-    @Override
-    public List<ProduitTrouve> produitsContenant(List<String> mots, int limite) {
-        String conditions = String.join(" AND ", mots.stream().map(mot -> "lower(libelle) LIKE ?").toList());
-        return jdbc.query(
-                "SELECT id, libelle, code_barres FROM produit WHERE " + conditions + " ORDER BY libelle LIMIT ?",
-                (ligne, numero) -> new ProduitTrouve(ligne.getLong("id"), ligne.getString("libelle"), ligne.getString("code_barres")),
-                parametres(mots, limite));
-    }
-
-    @Override
-    public List<ProduitTrouve> produitDeCodeBarres(String codeBarres) {
-        return jdbc.query(
-                "SELECT id, libelle, code_barres FROM produit WHERE code_barres = ?",
-                (ligne, numero) -> new ProduitTrouve(ligne.getLong("id"), ligne.getString("libelle"), ligne.getString("code_barres")),
-                codeBarres);
     }
 
     @Override
