@@ -83,10 +83,32 @@ public final class CalculPrixDeReference {
         }
     }
 
+    /** Les étapes 1 à 9 de la fiche, dans l'ordre ; chaque relevé écarté est noté avec son motif dans ecartes. */
     private Optional<Evaluation> evaluerUnNiveau(List<ReleveDePrix> releves, Instant maintenant, NiveauDeCalcul niveau) {
         List<ReleveEcarte> ecartes = new ArrayList<>();
+        List<Pondere> candidats = ponderer(releves, maintenant, ecartes);
+        if (candidats.isEmpty()) {
+            return Optional.empty();
+        }
+        UniteDePrix unite = uniteLaPlusLourde(candidats);
+        candidats = garderUneSeuleUnite(candidats, unite, ecartes);
+        candidats = retirerLesDoublons(candidats, ecartes);
+        candidats = plafonnerParContributeur(candidats);
+        List<Pondere> retenus = ecarterLesAberrants(candidats, ecartes);
 
-        // Entrée : promotions et relevés trop anciens exclus ; étape 3 : poids de base
+        BigDecimal mediane = medianeDe(retenus);
+        PrixDeReference prix = new PrixDeReference(
+                new Montant(mediane),
+                unite,
+                confiance(retenus, mediane, maintenant, niveau),
+                niveau,
+                retenus.stream().map(Pondere::releve).toList(),
+                ecartes);
+        return Optional.of(new Evaluation(prix, echelle(retenus, mediane), nombreDeContributeurs(retenus)));
+    }
+
+    /** Entrée : promotions et relevés trop anciens exclus ; étape 3 : poids = preuve × 2^(−âge / demi-vie). */
+    private List<Pondere> ponderer(List<ReleveDePrix> releves, Instant maintenant, List<ReleveEcarte> ecartes) {
         List<Pondere> candidats = new ArrayList<>();
         for (ReleveDePrix releve : releves) {
             double age = ageEnJours(releve, maintenant);
@@ -99,12 +121,11 @@ public final class CalculPrixDeReference {
                 candidats.add(new Pondere(releve, releve.preuve().poids() * fraicheur));
             }
         }
-        if (candidats.isEmpty()) {
-            return Optional.empty();
-        }
+        return candidats;
+    }
 
-        // Étape 1 : une seule unité
-        UniteDePrix unite = uniteLaPlusLourde(candidats);
+    /** Étape 1 : on ne compare que des prix de la même unité (pas un prix au kilo avec un prix à la pièce). */
+    private static List<Pondere> garderUneSeuleUnite(List<Pondere> candidats, UniteDePrix unite, List<ReleveEcarte> ecartes) {
         List<Pondere> memeUnite = new ArrayList<>();
         for (Pondere candidat : candidats) {
             if (candidat.releve().unite() == unite) {
@@ -113,42 +134,35 @@ public final class CalculPrixDeReference {
                 ecartes.add(new ReleveEcarte(candidat.releve(), MotifExclusion.UNITE_INCOMPATIBLE));
             }
         }
+        return memeUnite;
+    }
 
-        candidats = retirerLesDoublons(memeUnite, ecartes);
-        candidats = plafonnerParContributeur(candidats);
-
-        // Étapes 5 à 7 : première médiane, dispersion robuste, valeurs aberrantes
-        List<Pondere> retenus = candidats;
-        if (nombreDeContributeurs(candidats) >= parametres.contributeursMinimum()) {
-            BigDecimal premiereMediane = medianeDe(candidats);
-            double echelle = echelle(candidats, premiereMediane);
-            retenus = new ArrayList<>();
-            for (Pondere candidat : candidats) {
-                if (Math.abs(scoreZ(candidat.valeur(), premiereMediane, echelle)) > parametres.seuilAberrant()) {
-                    ecartes.add(new ReleveEcarte(candidat.releve(), MotifExclusion.ABERRANT));
-                } else {
-                    retenus.add(candidat);
-                }
+    /** Étapes 5 à 7 : première médiane, dispersion robuste, puis on écarte ce qui en est trop loin (|z| > seuil). */
+    private List<Pondere> ecarterLesAberrants(List<Pondere> candidats, List<ReleveEcarte> ecartes) {
+        // avec moins de 3 témoins, on ne sait pas qui a raison : rien n'est écarté
+        if (nombreDeContributeurs(candidats) < parametres.contributeursMinimum()) {
+            return candidats;
+        }
+        BigDecimal premiereMediane = medianeDe(candidats);
+        double echelle = echelle(candidats, premiereMediane);
+        List<Pondere> retenus = new ArrayList<>();
+        for (Pondere candidat : candidats) {
+            if (Math.abs(scoreZ(candidat.valeur(), premiereMediane, echelle)) > parametres.seuilAberrant()) {
+                ecartes.add(new ReleveEcarte(candidat.releve(), MotifExclusion.ABERRANT));
+            } else {
+                retenus.add(candidat);
             }
         }
+        return retenus;
+    }
 
-        // Étape 8 : le prix de référence
-        BigDecimal mediane = medianeDe(retenus);
-
-        // Étape 9 : la confiance
+    /** Étape 9 : confiance = f_n × f_d × f_a, divisée par deux en repli sur l'enseigne. */
+    private Confiance confiance(List<Pondere> retenus, BigDecimal mediane, Instant maintenant, NiveauDeCalcul niveau) {
         double score = fNombre(retenus) * fDispersion(retenus, mediane) * fFraicheur(retenus, maintenant);
         if (niveau == NiveauDeCalcul.ENSEIGNE) {
             score *= parametres.penaliteRepli();
         }
-
-        PrixDeReference prix = new PrixDeReference(
-                new Montant(mediane),
-                unite,
-                new Confiance(Math.min(1, Math.max(0, score))),
-                niveau,
-                retenus.stream().map(Pondere::releve).toList(),
-                ecartes);
-        return Optional.of(new Evaluation(prix, echelle(retenus, mediane), nombreDeContributeurs(retenus)));
+        return new Confiance(Math.min(1, Math.max(0, score)));
     }
 
     /** L'unité qui porte le plus de poids ; une égalité est départagée par l'ordre de l'énumération. */

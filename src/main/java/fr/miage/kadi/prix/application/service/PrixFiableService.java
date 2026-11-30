@@ -47,11 +47,8 @@ public class PrixFiableService implements ConsulterPrixDeReference, EnregistrerR
     public Optional<PrixDeReference> consulter(long produitId, long magasinId) {
         verifierQueToutExiste(produitId, magasinId);
         Instant maintenant = horloge.instant();
-        Instant depuis = maintenant.minus(parametres.fenetre());
-        return calcul.calculer(
-                releves.duProduitDansLeMagasin(produitId, magasinId, depuis),
-                releves.duProduitDansLEnseigneDuMagasin(produitId, magasinId, depuis),
-                maintenant);
+        RelevesConnus connus = relevesConnus(produitId, magasinId, maintenant);
+        return calcul.calculer(connus.duMagasin(), connus.deLEnseigne(), maintenant);
     }
 
     @Override
@@ -77,10 +74,9 @@ public class PrixFiableService implements ConsulterPrixDeReference, EnregistrerR
                 demande.contributeur(),
                 demande.enPromotion());
 
-        Instant depuis = maintenant.minus(parametres.fenetre());
-        List<ReleveDePrix> duMagasin = releves.duProduitDansLeMagasin(demande.produitId(), demande.magasinId(), depuis);
-        List<ReleveDePrix> deLEnseigne = releves.duProduitDansLEnseigneDuMagasin(demande.produitId(), demande.magasinId(), depuis);
-        ControleDeSaisie controle = controleur.controler(nouveau.prix(), nouveau.unite(), duMagasin, deLEnseigne, maintenant);
+        RelevesConnus connus = relevesConnus(demande.produitId(), demande.magasinId(), maintenant);
+        ControleDeSaisie controle = controleur.controler(
+                nouveau.prix(), nouveau.unite(), connus.duMagasin(), connus.deLEnseigne(), maintenant);
 
         if (controle.demandeConfirmation() && !demande.confirmerMalgreAlerte()) {
             // rien n'est écrit : la personne doit d'abord confirmer
@@ -88,6 +84,17 @@ public class PrixFiableService implements ConsulterPrixDeReference, EnregistrerR
         }
         ReleveDePrix enregistre = releves.enregistrer(nouveau, controle.demandeConfirmation());
         return new ResultatEnregistrement(controle, enregistre);
+    }
+
+    /** Les relevés du produit dans la fenêtre (180 jours) : au magasin, et dans toute son enseigne pour le repli. */
+    private record RelevesConnus(List<ReleveDePrix> duMagasin, List<ReleveDePrix> deLEnseigne) {
+    }
+
+    private RelevesConnus relevesConnus(long produitId, long magasinId, Instant maintenant) {
+        Instant depuis = maintenant.minus(parametres.fenetre());
+        return new RelevesConnus(
+                releves.duProduitDansLeMagasin(produitId, magasinId, depuis),
+                releves.duProduitDansLEnseigneDuMagasin(produitId, magasinId, depuis));
     }
 
     private void verifierQueToutExiste(long produitId, long magasinId) {
