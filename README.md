@@ -1,8 +1,24 @@
 # Kadi : back
 
+[![CI](https://github.com/AssFrdz/Kadi-back/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AssFrdz/Kadi-back/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/AssFrdz/Kadi-back?include_prereleases)](https://github.com/AssFrdz/Kadi-back/releases)
+[![Page de projet](https://img.shields.io/badge/page-GitHub%20Pages-1e6e41)](https://assfrdz.github.io/Kadi-back/)
+
 *Les bons comptes font les bonnes courses.*
 
-API REST de Kadi. Le projet est présenté dans le [dossier](doc/dossier.md), et le circuit Git dans le [guide de contribution](CONTRIBUTING.md). Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi-front).
+API REST de Kadi. Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi-front), et le circuit Git dans le [guide de contribution](CONTRIBUTING.md).
+
+- **Page de projet** : <https://assfrdz.github.io/Kadi-back/>
+- **Dossier de projet** : [`doc/dossier.pdf`](doc/dossier.pdf) (source [`doc/dossier.md`](doc/dossier.md)), également joint à chaque [release](https://github.com/AssFrdz/Kadi-back/releases)
+- **Notes de version** : [`doc/releases/`](doc/releases/)
+
+## Features
+
+| Version | Feature | Responsable | Algorithmes | Fiche |
+|---|---|---|---|---|
+| v0.1.0 | Construire ma liste | Assia | normalisation, trigrammes `pg_trgm`, similarité de Dice | [F1](doc/features/v0.1.0-F1-construire-ma-liste.md) |
+| v0.1.0 | Prix fiable | Adam | médiane pondérée par sélection rapide, MAD et score z robuste, taille effective de Kish | [F2](doc/features/v0.1.0-F2-prix-fiable.md) |
+| prévue en v0.1.0, non livrée | Où acheter ce produit | Amal | front de Pareto, algorithme de Kung | à venir |
 
 | Couche | Technologie |
 |---|---|
@@ -216,6 +232,31 @@ Les dépendances vont toujours vers le domaine. `ArchitectureHexagonaleTest` fai
 1. `comparaison` déclare ce dont il a besoin dans un port de sortie, avec ses propres types (`application/port/out`).
 2. Tant que `prix` n'est pas prêt, les tests branchent un faux adaptateur en mémoire sur ce port : personne n'est bloqué par personne.
 3. Une fois `prix` livré, un adaptateur `comparaison/adapter/out/prix` implémente le port en appelant le port d'entrée de `prix`.
+
+## Dossier PDF et page de projet
+
+```bash
+make -C doc              # pandoc + WeasyPrint (pip install weasyprint) ; mise en page dans doc/style.css
+make -C doc site         # aperçu local de la page de projet dans build/site/
+```
+
+Le PDF versionné (`doc/dossier.pdf`) est mis à jour à chaque livraison. Entre deux livraisons, la CI le compile à chaque push qui touche `doc/` ou `site/` : il est téléchargeable comme artefact du workflow « Documentation ». La page de projet (`site/`) est publiée sur GitHub Pages à chaque push sur `main`, avec la dernière version du dossier (prérequis, une fois : *Settings → Pages → Source : GitHub Actions*).
+
+## Livrer une version
+
+Une livraison passe par une **PR de release** de `develop` vers `main`, relue, puis par un **tag annoté** posé sur `main` :
+
+1. mettre à jour le dossier (partie de la release, historique des versions) et écrire les notes de version dans `doc/releases/<tag>.md` ;
+2. fusionner la PR de release dans `main` ;
+3. poser et pousser le tag :
+
+```bash
+git switch main && git pull
+git tag -a v0.1.0 -m "Livraison v0.1.0"
+git push origin v0.1.0
+```
+
+Le tag déclenche le workflow « Release » : il construit le jar avec la version du tag (`-PversionLivraison`), lance les tests, compile le dossier, puis publie la release GitHub avec en pièces jointes le jar et `dossier.pdf`, et les notes de `doc/releases/<tag>.md`. GitHub y ajoute le code source de la version en `.zip` et `.tar.gz`. Un tag avec tiret (`v0.2.0-SNAPSHOT`) est publié comme pré-version.
 
 ## Démarrer sa feature
 

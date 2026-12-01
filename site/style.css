@@ -1,0 +1,103 @@
+/* Page de projet Kadi : reprend la charte du front (front/doc/charte-visuelle.md, src/styles/tokens.css) */
+:root {
+  --foret: #0c3d26;
+  --panier: #1e6e41;
+  --feuille: #86c92f;
+  --menthe: #bde2b3;
+  --menthe-claire: #dcefd5;
+  --papier: #f5f0e4;
+  --papier-fonce: #ebe4d2;
+  --blanc: #fffdf7;
+  --encre-douce: #51675a;
+  --beurre: #f7dd72;
+  --trait-doux: rgb(12 61 38 / 18%);
+  --relief: 0 4px 0 var(--foret);
+  --police-titre: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --police-texte: "Instrument Sans", system-ui, sans-serif;
+  --police-ticket: "DM Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 17px/1.6 var(--police-texte);
+  color: var(--foret);
+  background: var(--papier);
+}
+
+.contenu { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- Bandeau ---------- */
+.hero { padding: 64px 0 56px; background: var(--menthe-claire); border-bottom: 2px solid var(--foret); }
+.hero-grille { display: grid; grid-template-columns: 1fr 260px; gap: 32px; align-items: center; }
+.logo { width: 100%; height: auto; }
+.sur-titre { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--panier); }
+h1 { margin: 6px 0 0; font: 700 clamp(48px, 9vw, 80px)/1 var(--police-titre); letter-spacing: -.02em; }
+.devise { margin: 10px 0 0; font: 500 22px var(--police-titre); }
+.devise::after { content: ""; display: block; width: 72px; height: 8px; margin-top: 16px; border-radius: 999px; background: var(--feuille); }
+.accroche { max-width: 620px; margin: 20px 0 28px; font-size: 19px; color: var(--encre-douce); }
+.accroche strong { color: var(--foret); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.bouton {
+  padding: 10px 18px; border: 2px solid var(--foret); border-radius: 999px;
+  font: 600 16px var(--police-titre); text-decoration: none;
+  color: var(--blanc); background: var(--panier); box-shadow: var(--relief);
+  transition: transform .08s, box-shadow .08s;
+}
+.bouton.secondaire { color: var(--foret); background: var(--blanc); }
+.bouton:hover { background: var(--foret); color: var(--blanc); }
+.bouton:active { transform: translateY(4px); box-shadow: none; }
+.bouton:focus-visible { outline: 3px solid #1456c8; outline-offset: 3px; }
+
+/* ---------- Contenu ---------- */
+section { padding: 48px 0 8px; }
+h2 { margin: 0 0 14px; font: 600 30px var(--police-titre); }
+h3.jalon { margin: 28px 0 12px; font: 600 18px var(--police-titre); color: var(--panier); }
+h4 { margin: 4px 0 8px; font: 600 20px var(--police-titre); }
+a { color: var(--panier); }
+code { font: 0.88em var(--police-ticket); }
+
+blockquote {
+  display: inline-block; margin: 12px 0 0; padding: 6px 14px;
+  font: 600 20px var(--police-titre); background: var(--beurre); border-radius: 10px;
+}
+
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.carte { padding: 20px; border: 2px solid var(--foret); border-radius: 18px; background: var(--blanc); }
+.carte.livree { box-shadow: 0 6px 0 var(--foret); }
+.carte.prevue { border-style: dashed; background: transparent; }
+.carte p { margin: 0 0 8px; }
+.etat {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  background: var(--papier-fonce);
+}
+.livree .etat { background: var(--feuille); }
+.algo { font-size: 14px; font-weight: 600; color: var(--panier); }
+.auteur { font-size: 14px; color: var(--encre-douce); }
+
+.schema { padding: 14px 18px; border: 2px solid var(--foret); border-radius: 10px; background: var(--blanc); font-weight: 500; }
+
+.equipe { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+.equipe li { padding: 14px 18px; border-radius: 18px; background: var(--menthe-claire); }
+.equipe strong { display: block; font: 600 18px var(--police-titre); }
+.equipe span { font-size: 14px; color: var(--encre-douce); }
+
+.araignees { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.araignees figure { margin: 0; padding: 12px; border: 2px solid var(--foret); border-radius: 18px; background: #fff; }
+.araignees img { display: block; width: 100%; height: auto; }
+.araignees figcaption { margin-top: 8px; font: 600 15px var(--police-titre); text-align: center; }
+
+footer { padding: 48px 24px 56px; font-size: 14px; color: var(--encre-douce); }
+.discret { color: var(--encre-douce); font-size: 15px; }
+
+@media (max-width: 700px) {
+  .hero-grille { grid-template-columns: 1fr; }
+  .logo { max-width: 200px; order: -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton { transition: none; }
+}

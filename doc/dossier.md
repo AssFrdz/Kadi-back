@@ -1,11 +1,16 @@
-# Kadi
+---
+title: "Kadi"
+subtitle: "Dossier de projet — M1 MIAGE Apprentissage — v0.1.0"
+author:
+  - Amal BENATALLAH, Adam BENDJEBBAR, Assia FERRADJ
+date: 1er décembre 2026
+---
 
-*Les bons comptes font les bonnes courses.*
+*Les bons comptes font les bonnes courses.* Projet M1 MIAGE Apprentissage, Université Paris Nanterre. Ce dossier réunit le dossier de lancement (rendu R1 du 20 octobre 2026) puis une partie par livraison ; l'[historique des versions](#annexe-versions) en donne le sommaire.
 
-**Dossier de lancement** · M1 MIAGE Apprentissage · Université Paris Nanterre · rendu R1 du 20 octobre 2026 · v0.1.2  
-Amal BENATALLAH, Adam BENDJEBBAR, Assia FERRADJ
+# Lancement du projet {.partie .sans-saut}
 
-## 01 Équipe, comptes développeurs et dépôt
+# Équipe, comptes développeurs et dépôt {#equipe}
 
 Nous sommes trois apprentis en première année de master MIAGE et nous construisons Kadi à parts égales. Chacun suit un fil rouge pendant toute la durée du projet, ce qui lui donne une responsabilité de bout en bout et une feature à défendre à chaque livraison.
 
@@ -20,13 +25,14 @@ Chaque membre porte une feature par version (section 04) et a vérifié que son 
 **Nos dépôts.** Le dépôt principal contient le serveur et ce dossier dans `/doc`.  
 Dépôt principal : <https://github.com/AssFrdz/Kadi-back>  
 Front : <https://github.com/AssFrdz/Kadi-front>  
-La publication du dossier avec GitHub Pages est prévue pour le rendu 2. Le lien sera communiqué une fois la mise en ligne vérifiée.
+Page de projet (GitHub Pages) : <https://assfrdz.github.io/Kadi-back/>, mise à jour à chaque version.  
+Versions publiées, avec le jar et ce dossier : <https://github.com/AssFrdz/Kadi-back/releases>
 
-## 02 Projet et caractère innovant
+# Projet et caractère innovant {#projet}
 
 **Le constat.** Samedi matin, au rayon petit-déjeuner. Une mère de famille compare deux paquets de céréales, tente une règle de trois de tête, s'arrête devant une étiquette « −25 % », puis repose tout et reprend sa marque habituelle. Elle n'a rien d'une cliente distraite. Il lui manque une information que personne ne lui donne, et le temps de la chercher.
 
-Depuis 2021, le prix des courses est devenu un sujet de tension dans beaucoup de foyers. En avril 2023, les prix alimentaires dépassaient déjà de 21 % leur niveau moyen de 2019 (Insee). Aujourd'hui encore, un panier représentatif de 150 € coûte une vingtaine d'euros de plus selon l'enseigne (palmarès UFC-Que Choisir de septembre 2026, voir références en section 09). Les ménages comparent donc, et souvent beaucoup. Trois mécanismes leur échappent pourtant, parce qu'aucun ne se lit sur l'étiquette.
+Depuis 2021, le prix des courses est devenu un sujet de tension dans beaucoup de foyers. En avril 2023, les prix alimentaires dépassaient déjà de 21 % leur niveau moyen de 2019 (Insee). Aujourd'hui encore, un panier représentatif de 150 € coûte une vingtaine d'euros de plus selon l'enseigne (palmarès UFC-Que Choisir de septembre 2026, voir les [références](#annexe-references)). Les ménages comparent donc, et souvent beaucoup. Trois mécanismes leur échappent pourtant, parce qu'aucun ne se lit sur l'étiquette.
 
 **La réduflation.** Un paquet de biscuits passe de 200 g à 180 g sans changer de prix. Le prix au kilo vient d'augmenter de 200 ÷ 180 − 1, soit 11,1 %. Depuis juillet 2024, les magasins de plus de 400 m² doivent le signaler, mais pendant deux mois seulement. Passé ce délai, plus rien ne le rappelle.
 
@@ -56,7 +62,7 @@ Les outils qui existent, comparateur d'enseigne, palmarès national ou base ouve
 
 > **Ce que l'étiquette ne dit pas, Kadi le calcule.**
 
-## 03 Scénarios d'usage
+# Scénarios d'usage {#scenarios}
 
 Chaque scénario part d'une situation vécue par un ménage et désigne la feature qui y répond. Ses chiffres serviront de jeu de données au test de bout en bout de la livraison indiquée.
 
@@ -82,7 +88,7 @@ Chaque scénario part d'une situation vécue par un ménage et désigne la featu
 
 **Yanis, étudiant, 150 € par mois.** Il scanne ses tickets depuis la rentrée. En janvier, Kadi recalcule son panier de septembre aux prix d'aujourd'hui : il coûte 6 % de plus, et la moitié de la hausse vient des produits laitiers. Kadi place ce chiffre à côté de l'indice alimentaire de l'Insee. Yanis sait enfin où part son argent et sur quoi agir, ce qu'une moyenne nationale ne lui aurait jamais dit. *Mon inflation, v1.0.0.*
 
-## 04 Plan des features
+# Plan des features {#plan-features}
 
 Une feature a un effet sur la BD, le back, l'API REST et le front. Chaque feature est portée par une seule personne, repose sur un algorithme identifié et dispose de sa fiche dans `doc/features/`. Chaque algorithme est comparé à une solution de référence exhaustive sur de petites instances.
 
@@ -96,7 +102,7 @@ Chaque fiche de feature précisera son impact sur le modèle de données et les 
 
 L'application s'organise autour de deux écrans : la liste de courses (F1), d'où partent F4, F6 et F9, et la fiche produit (F3), qui affiche aussi F2, F5 et F8.
 
-## 05 Architecture
+# Architecture {#architecture}
 
 ```text
  Front ──HTTP/JSON──▶ API REST ──────────▶ Back (cas d'utilisation) ──JPA/SQL──▶ BD
@@ -123,7 +129,7 @@ L'application s'organise autour de deux écrans : la liste de courses (F1), d'o�
 
 **Qualité du code.** Au-delà de l'architecture hexagonale, nous tenons quelques règles simples. Les noms parlent le langage des ménages (`PrixUnitaire`, `ReleveDePrix`, `EconomieNette`). Les objets valeur sont immuables et refusent un état absurde dès leur construction, un prix négatif ou une quantité nulle par exemple. Les design patterns sont utilisés quand ils servent et nommés dans les fiches, Stratégie pour les algorithmes de panier, Adaptateur pour les sources de prix. L'API respecte les conventions REST et les règles de sécurité OWASP, et la quality gate SonarCloud doit rester au vert.
 
-## 06 Démarche pour chaque feature
+# Démarche pour chaque feature {#demarche}
 
 Les étapes s'enchaînent dans cet ordre, sans en sauter : on ne commence une étape que lorsque la précédente est terminée.
 
@@ -137,7 +143,7 @@ Les étapes s'enchaînent dans cet ordre, sans en sauter : on ne commence une é
 
 **Definition of Done.** Une feature est terminée lorsque sa fiche et ses critères d'acceptation sont validés, son code et ses migrations éventuelles sont relus, les tests unitaires, d'intégration, d'API et de validation passent, et son scénario est vérifié de bout en bout. Le contrat OpenAPI et la documentation sont à jour, la pull request est approuvée et aucun défaut bloquant connu ne subsiste.
 
-## 07 Protocole d'usage de l'IA
+# Protocole d'usage de l'IA {#protocole-ia}
 
 **Principe : l'IA assiste, l'humain reste l'auteur.** Nous consultons l'IA comme on consulte un collègue, pour vérifier un fait, contredire une idée déjà formulée ou accélérer une tâche répétitive. Les idées, la conception et le cœur des algorithmes restent notre travail. Tout ce qui est commité a été relu et compris par son auteur, capable de l'expliquer, de le modifier et de le refaire sans aide. Les consignes données aux assistants de code seront versionnées dans `CLAUDE.md`, à la racine du dépôt, dès la livraison v0.1.0.
 
@@ -154,13 +160,105 @@ Les étapes s'enchaînent dans cet ordre, sans en sauter : on ne commence une é
 
 **Traçabilité.** Chaque pull request contient une section « Usage de l'IA », et les commits concernés portent la mention `Assisted-by`. Un journal, `doc/journal-ia.md`, gardera aussi la trace de ce que nous refusons. Au lancement, nous avons ainsi écarté un backend en Python, contraire à la contrainte Java, une architecture en microservices, disproportionnée pour trois développeurs, et une base H2 pour les tests, qui ne gère pas `pg_trgm`. La part de l'IA est déclarée par compétence, haut niveau et bas niveau, dans le graphe en araignée de l'annexe, face au plafond que l'équipe s'autorise.
 
-## 08 Annexe : part IA / part humaine
+# Release v0.1.0 {.partie}
 
-![Part IA par compétence](part-ia.png)
+# Livraison v0.1.0 {#livraison-v010}
 
-Valeurs déclarées par l'équipe et mises à jour à chaque livraison. À partir de v0.1.0, elles seront tenues dans `doc/part-ia.json` et régénérées à chaque compilation du dossier. À la livraison R1, aucune ligne de code applicatif n'existe encore. La part déclarée vient de la mise en place des dépôts, du script qui compile ce dossier et de l'aide au débogage de Git. Les compétences de haut niveau restent humaines, l'IA n'y a servi qu'à vérifier des faits.
+| Feature | Responsable | Algorithme | BD | API | Tests |
+|---|---|---|---|---|---|
+| F1 Construire ma liste | Assia | normalisation, trigrammes, Dice | `V4__comptes_utilisateur` | `/produits`, `/catalogue/produits`, `/liste`, `/admin/besoins`, `/utilisateurs` | 152 |
+| F2 Prix fiable | Adam | médiane pondérée, MAD, score z robuste, Kish | `V2__prix_fiable` | `/produits/{id}/magasins/{id}/prix-de-reference`, `/releves`, `/magasins` | 74 |
+| F3 Où acheter ce produit | Amal | front de Pareto, algorithme de Kung | — | — | non livrée |
 
-## 09 Bibliographie et références
+Release : [v0.1.0](https://github.com/AssFrdz/Kadi-back/releases/tag/v0.1.0), avec le jar exécutable, ce dossier et le code source (zip et tar.gz), construits par l'intégration continue à partir du tag. 236 tests au total pour le back, tous verts (unitaires, propriétés, intégration sur PostgreSQL, règles d'architecture). Le front correspondant est dans [Kadi-front](https://github.com/AssFrdz/Kadi-front). Les fiches complètes sont dans `doc/features/`.
+
+**F3 n'est pas livrée en v0.1.0.** Elle reste au plan et sera livrée dans une version de rattrapage, décrite dans sa propre partie de ce dossier.
+
+**Ce qui a changé depuis le lancement.**
+
+- **Utilisateur simulé, sans connexion.** Sur consigne de l'enseignant, l'authentification n'est pas au cœur du sujet. Un premier socle d'inscription et de connexion par email a été retiré au profit de trois profils préexistants (Karim, Sophie et Admin Kadi), choisis dans une liste déroulante du front et transmis à l'API par l'en-tête `X-Utilisateur-Id`. Ce choix a libéré du temps pour les algorithmes.
+- **Une seule migration par feature à la livraison.** Les migrations intermédiaires de F1, jamais poussées, ont été fusionnées dans `V4__comptes_utilisateur.sql`. F2 tient dans `V2__prix_fiable.sql` ; `V3` reste réservée à F3.
+- **F2 s'appuie sur F1.** La recherche de produits de l'écran « Ajouter un prix » est celle de F1 (`GET /api/v1/produits`), appelée par son port d'entrée, sans dupliquer le catalogue.
+- **Données réelles.** Le catalogue de démonstration utilise de vraies fiches Open Food Facts, et les réglages de F2 ont été recalibrés sur les 205 432 relevés français d'Open Prices.
+
+# F1 — Construire ma liste (Assia) {#f1}
+
+**Besoin.** Construire sa liste de courses sans connaître le nom exact d'un produit, ni savoir à l'avance dans quel magasin on fera ses achats. L'utilisateur tape comme il parle, « yaort », « pâtes barilla », « coca 6 », et choisit lui-même parmi les suggestions : Kadi ne devine jamais une ligne qu'il ne reconnaît pas.
+
+**Algorithme.**
+
+1. *Normalisation* de la saisie et des libellés : casse, accents, espaces et formats, sans effacer une différence de quantité ou d'unité qui distingue deux produits.
+2. *Présélection* des candidats par trigrammes (`pg_trgm`).
+3. *Classement* par similarité de Dice entre la saisie et chaque candidat, avec un départage stable en cas d'égalité.
+4. *Seuil de décision* : en dessous, aucun produit n'est attribué ; l'utilisateur peut garder sa saisie comme besoin personnel.
+
+**Évaluation.** Sur un premier jeu de 12 libellés et 9 saisies, le seuil de Dice est passé de 0,3 à 0,5 après des faux positifs sur `chocolat`. Précision observée 14/15, rappel 14/14, et le top 7 correspond au classement exhaustif. Ce jeu est petit : il ne prouve rien sur un catalogue réel étendu.
+
+**Couches.**
+
+- **BD** : `V4__comptes_utilisateur.sql` crée les profils simulés, les catégories, la provenance Open Food Facts des fiches, les besoins personnels et leur modération, la liste et ses lignes.
+- **Back** : module `catalogue` ; domaine en Java pur (`Quantite`, `ListeCourses`, similarité et classement), services sans Spring.
+- **API** : recherche et suggestions (`/api/v1/produits`, `/api/v1/catalogue/produits`), liste personnelle (`/api/v1/liste`, `/lignes`), modération réservée à l'administrateur (`/api/v1/admin/besoins`, `403` sinon, `409` si déjà traitée).
+- **Front** : écran « Ma liste », catalogue avec photos, choix de l'utilisateur actuel, écran « Modération ».
+
+**Tests.** Les propriétés comparent la similarité de Dice et le top 20 à une implémentation exhaustive, sur 300 catalogues aléatoires, et les additions de quantités à un calcul de référence. Les tests d'intégration tournent sur PostgreSQL et sont nommés par critère d'acceptation ; un scénario de bout en bout (Playwright) joue le scénario d'Inès sur ordinateur et téléphone.
+
+**Limites.** Pas encore de catégorie personnelle ni de vue regroupée, de choix mémorisés, de filtres par catégorie et type, ni d'import large d'Open Food Facts : ces critères sont reportés et listés dans la fiche. Sans authentification, n'importe qui peut choisir n'importe quel profil, ce qui convient à une démonstration, pas à une mise en production.
+
+**Part IA / part humaine.** Le besoin, la conception, la spécification et le choix de l'algorithme sont humains. Une grande partie du code Java, SQL et Angular et du code des tests a été générée par l'assistant (Claude Code), puis relue et comprise avant chaque commit. Le haut niveau tient tous ses planchers ; deux plafonds du bas niveau sont dépassés et déclarés : **Code** (85 % pour 70 %) et **Tests** (70 % pour 60 %).
+
+![](part-ia/F1-construire-ma-liste.svg){.araignee}
+
+# F2 — Prix fiable (Adam) {#f2}
+
+**Besoin.** Un prix vient de relevés : tickets, étiquettes, saisies en rayon, Open Prices. Une seule faute de frappe (0,10 € au lieu de 1,10 €) suffit à envoyer quelqu'un faire 8 km pour rien, et un contributeur qui saisit dix fois le même prix ne doit pas peser dix fois plus que les autres. Kadi n'affiche donc jamais un prix nu, mais **un prix de référence et la raison d'y croire**.
+
+**Algorithme**, sur les relevés hors promotion des 180 derniers jours.
+
+1. *Nettoyage* : une seule unité (celle qui porte le plus de poids), suppression des doublons (même contributeur, même jour, même montant).
+2. *Poids* : preuve × 2^(−âge / 30), puis plafond par contributeur, qui compte au plus comme un seul relevé.
+3. *Médiane pondérée* par **sélection rapide**, en O(q) en moyenne.
+4. *Valeurs aberrantes* : écart absolu médian (MAD), score z robuste, seuil 3,5 ; il faut au moins 3 contributeurs pour écarter un relevé.
+5. *Confiance* = taille effective de Kish × dispersion × fraîcheur, en trois niveaux.
+6. *Repli sur l'enseigne* quand le magasin a moins de 3 témoins, avec une confiance divisée par deux : un prix estimé n'est jamais affiché en confiance élevée.
+
+Sur l'exemple du scénario de Karim, la référence vaut 1,09 € avec une confiance élevée, le relevé à 0,10 € étant écarté ; la moyenne aurait donné 1,02 €.
+
+**Recalibration sur les données réelles.** Sur les 205 432 relevés français d'Open Prices, les réglages initiaux (90 jours, demi-vie de 14 jours) ne laissaient **aucun** couple (produit, magasin) avec 3 contributeurs : l'algorithme était correct mais ne pouvait presque jamais s'exprimer. La fenêtre est passée à 180 jours, la demi-vie à 30 jours, et le repli sur l'enseigne se déclenche dès qu'un magasin a moins de 3 témoins.
+
+**Couches.**
+
+- **BD** : `V2__prix_fiable.sql` ajoute à `releve_de_prix` la preuve, le contributeur, l'unité, la promotion et la référence externe (unique, pour qu'un import relancé ne crée aucun doublon), et la contrainte `prix > 0`.
+- **Back** : module `prix`, avec un import Open Prices (profil `import`).
+- **API** : `GET /api/v1/produits/{produitId}/magasins/{magasinId}/prix-de-reference` (200 ou 404) et `POST /api/v1/releves` (201, 400, ou 422 pour un prix inhabituel non confirmé).
+- **Front** : écran « Ajouter un prix » avec l'alerte, badge de confiance et détail des relevés.
+
+**Tests.** La médiane par sélection rapide est identique à un oracle par tri complet sur 1 000 listes aléatoires ; une valeur aberrante ne déplace jamais un prix sur lequel 3 témoins s'accordent. Les tests échouent quand on casse le code (seuil porté à 50, arrondi au centime retiré, demi-vie revenue à 14 jours). Couverture du module `prix` : 95 % des lignes, 76 % des branches.
+
+**Limites.** Le contributeur est un identifiant anonyme, falsifiable sans comptes : le plafond par contributeur limite l'effet sans l'empêcher. Les poids des preuves et les seuils restent fixés a priori. Sur Open Prices, la plupart des couples n'ont qu'un témoin : la confiance affichée sera souvent faible tant que Kadi n'aura pas ses propres contributeurs.
+
+**Part IA / part humaine.** Les valeurs de F2 restent à déclarer par son responsable dans `doc/part-ia/F2-prix-fiable.json` ; l'araignée apparaîtra ici à la compilation suivante.
+
+# Annexes {.partie}
+
+# Annexe : historique des versions {#annexe-versions}
+
+| Version | Date | Type | Contenu |
+|---|---|---|---|
+| dossier v0.1.2 | 20 octobre 2026 | documentation | Dossier de lancement (rendu R1), sans code applicatif. |
+| v0.1.0 | 1er décembre 2026 | features | F1 Construire ma liste (Assia) et F2 Prix fiable (Adam) ; F3 Où acheter ce produit (Amal) non livrée. Page de projet GitHub Pages et release automatique à chaque tag. Voir la [livraison v0.1.0](#livraison-v010). |
+
+Une **feature** ou une version **mineure fonctionnelle** (amélioration, optimisation, refactoring) a sa propre section dans ce dossier ; une version **très mineure** (documentation, outillage) n'apparaît qu'ici. Les notes de chaque version sont aussi dans `doc/releases/`.
+
+# Annexe : part IA / part humaine du lancement {#annexe-part-ia}
+
+![Part IA par compétence au lancement](part-ia.png)
+
+Valeurs déclarées par l'équipe au dossier de lancement. À la livraison R1, aucune ligne de code applicatif n'existait encore. La part déclarée vient de la mise en place des dépôts, du script qui compile ce dossier et de l'aide au débogage de Git. Les compétences de haut niveau restent humaines, l'IA n'y a servi qu'à vérifier des faits.
+
+À partir de v0.1.0, chaque feature a sa propre araignée, tenue dans `doc/part-ia/<feature>.json` et régénérée à chaque compilation du dossier (`make -C doc`). C'est l'araignée de chaque feature qu'il faut lire pour juger une démarche : une moyenne mettrait à plat des profils différents.
+
+# Annexe : bibliographie et références {#annexe-references}
 
 1. **Insee**, *Indice des prix à la consommation — base 2015, ensemble des ménages, France*, série historique arrêtée : <https://www.insee.fr/fr/statistiques/serie/001759970>.
 2. **UFC-Que Choisir**, « Livraison de courses — Toujours plus, toujours plus vite ! », enquête, *Que Choisir* n° 595, octobre 2020, p. 54. Référence sur les services de livraison, et non source d'un chiffre sur les écarts de prix entre enseignes : <https://www.quechoisir.org/recherche/?keyword=prix%20des%20supermarches>.

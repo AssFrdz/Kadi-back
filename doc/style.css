@@ -1,0 +1,253 @@
+/* Mise en page du dossier : Markdown -> HTML (pandoc) -> PDF (WeasyPrint) */
+/* polices de la charte Kadi (front/doc/charte-visuelle.md) : Fredoka pour les titres, Instrument Sans pour le texte, DM Mono pour le code */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap");
+
+:root {
+  /* couleurs de la charte Kadi (tokens.css du front) */
+  --encre: #0c3d26;        /* forêt */
+  --texte: #2f4a3b;
+  --discret: #51675a;      /* encre douce */
+  --accent: #1e6e41;       /* panier */
+  --accent-clair: #dcefd5; /* menthe claire */
+  --filet: #d9d2bf;
+  --fond-doux: #f5f0e4;    /* papier */
+}
+
+@page {
+  size: A4;
+  margin: 16mm 16mm 15mm 16mm;
+  @top-left {
+    content: string(titre) " · Dossier de projet";
+    font: 500 7.5pt "Instrument Sans", "Helvetica Neue", sans-serif;
+    color: #51675a;
+  }
+  @top-right {
+    content: "M1 MIAGE Apprentissage";
+    font: 500 7.5pt "Instrument Sans", "Helvetica Neue", sans-serif;
+    color: #51675a;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 500 7.5pt "Instrument Sans", "Helvetica Neue", sans-serif;
+    color: #51675a;
+  }
+}
+
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+}
+
+/* neutralise le CSS par défaut de pandoc (fond grisé, débordements qui empêchent la pagination) */
+html { background: white; }
+table, pre { overflow: visible !important; }
+
+html {
+  font-family: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 8.6pt;
+  line-height: 1.42;
+  color: var(--texte);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: white;
+  hyphens: auto;
+}
+
+/* ---------- Bloc titre ---------- */
+#title-block-header {
+  margin: 0 0 7mm;
+  padding: 0 0 5mm;
+  border-bottom: 1px solid var(--filet);
+}
+
+#title-block-header .title {
+  string-set: titre content(); /* repris dans l'en-tête des pages */
+  margin: 0;
+  font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif;
+  font-size: 30pt;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--encre);
+}
+
+#title-block-header .title::after {
+  content: "";
+  display: block;
+  width: 18mm;
+  height: 1.6mm;
+  margin-top: 3.5mm;
+  border-radius: 1mm;
+  background: var(--accent);
+}
+
+#title-block-header .subtitle {
+  margin: 4mm 0 0;
+  font-size: 11pt;
+  font-weight: 500;
+  color: var(--texte);
+}
+
+#title-block-header .author,
+#title-block-header .date {
+  display: inline;
+  margin: 0;
+  font-size: 8.5pt;
+  color: var(--discret);
+}
+
+#title-block-header .author::after {
+  content: "  ·  ";
+}
+
+/* ---------- Titres ---------- */
+h1, h2 { font-family: "Fredoka", "Arial Rounded MT Bold", sans-serif; }
+
+h1 {
+  margin: 5mm 0 1.8mm;
+  font-size: 12.5pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--encre);
+  break-after: avoid;
+}
+
+h1:not(.title)::before {
+  content: counter(section, decimal-leading-zero);
+  counter-increment: section;
+  margin-right: 2.5mm;
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--accent);
+  vertical-align: 0.15em;
+}
+
+body { counter-reset: section; }
+
+h2 {
+  margin: 5mm 0 2mm;
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: var(--encre);
+}
+
+p { margin: 0 0 1.8mm; }
+
+strong { font-weight: 600; color: var(--encre); }
+
+em { color: var(--encre); }
+
+a { color: var(--accent); text-decoration: none; hyphens: none; }
+
+ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; }
+
+li { margin-bottom: 0.8mm; }
+
+li::marker { color: var(--accent); font-weight: 600; }
+
+/* ---------- Code ---------- */
+code {
+  font-family: "DM Mono", Menlo, monospace;
+  font-size: 0.86em;
+  padding: 0.1em 0.35em;
+  border-radius: 1mm;
+  background: var(--fond-doux);
+  color: var(--encre);
+}
+
+pre {
+  margin: 2mm 0 3.5mm;
+  padding: 3.5mm 4mm;
+  border-radius: 2mm;
+  background: var(--accent-clair);
+  break-inside: avoid;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+  font-size: 8pt;
+  line-height: 1.45;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ---------- Tableaux ---------- */
+table {
+  width: 100%;
+  margin: 2mm 0 4mm;
+  border-collapse: collapse;
+  font-size: 7.9pt;
+  line-height: 1.35;
+  break-inside: auto;
+}
+
+thead { display: table-header-group; }
+
+tr { break-inside: avoid; }
+
+th {
+  hyphens: none;
+  padding: 1.5mm 2mm;
+  text-align: left;
+  font-size: 7.2pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--discret);
+  border-bottom: 1.5px solid var(--encre);
+}
+
+td {
+  padding: 1.1mm 2mm;
+  vertical-align: top;
+  border-bottom: 1px solid var(--filet);
+}
+
+td:first-child { font-weight: 500; color: var(--encre); }
+
+td code { white-space: nowrap; }
+
+td em { color: var(--accent); font-style: normal; font-weight: 500; }
+
+
+/* ---------- Graphe en araignée « part IA / part humaine » ---------- */
+img.araignee, .araignee { display: block; width: 100%; height: auto; margin: 1mm 0 2mm; }
+p:has(> img.araignee) { margin: 0; break-inside: avoid; }
+
+/* aération : chaque section est séparée de la précédente par un filet */
+h1:not(.title):not(.partie) {
+  margin-top: 8mm;
+  padding-top: 3mm;
+  border-top: 0.4pt solid var(--filet, #d9d2bf);
+}
+
+/* grandes parties (lancement, chaque release, annexes) : nouvelle page et bandeau, sans numéro de section */
+h1.partie {
+  break-before: page;
+  margin: 0 0 4mm;
+  padding: 3mm 4mm;
+  font-size: 15pt;
+  color: white;
+  background: var(--accent);
+  border-radius: 2mm;
+}
+h1.partie::before { content: none; counter-increment: none; }
+h1.partie.sans-saut { break-before: auto; margin-top: 4mm; }
+h1.partie + h1 { margin-top: 0; padding-top: 0; border-top: none; }
+#annexe-part-ia { break-before: auto; }
+
+/* avertissement encadré de rouge */
+.avertissement {
+  margin: 3mm 0;
+  padding: 2.5mm 3.5mm;
+  border: 1.2pt solid #c62828;
+  border-radius: 1.5mm;
+  background: #fdecea;
+  break-inside: avoid;
+}
+.avertissement p { margin: 0; }
