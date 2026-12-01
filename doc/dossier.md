@@ -165,10 +165,12 @@ Les étapes s'enchaînent dans cet ordre, sans en sauter : on ne commence une é
 # Livraison v0.1.0 {#livraison-v010}
 
 | Feature | Responsable | Algorithme | BD | API | Tests |
-|---|---|---|---|---|---|
-| F1 Construire ma liste | Assia | normalisation, trigrammes, Dice | `V4__comptes_utilisateur` | `/produits`, `/catalogue/produits`, `/liste`, `/admin/besoins`, `/utilisateurs` | 152 |
-| F2 Prix fiable | Adam | médiane pondérée, MAD, score z robuste, Kish | `V2__prix_fiable` | `/produits/{id}/magasins/{id}/prix-de-reference`, `/releves`, `/magasins` | 74 |
+|------------|--------|--------------|-------------------|-------------------|-----|
+| F1 Construire ma liste | Assia | normalisation, trigrammes, Dice | `V4__comptes_utilisateur` | `/liste`<br>`/produits`<br>`/catalogue/produits`<br>`/admin/besoins`<br>`/utilisateurs` | 152 |
+| F2 Prix fiable | Adam | médiane pondérée, MAD, score z robuste, Kish | `V2__prix_fiable` | `…/prix-de-reference`<br>`/releves`<br>`/magasins` | 74 |
 | F3 Où acheter ce produit | Amal | front de Pareto, algorithme de Kung | — | — | non livrée |
+
+Les chemins de l'API sont relatifs à `/api/v1` ; le prix de référence se lit sur `/produits/{produitId}/magasins/{magasinId}/prix-de-reference`.
 
 Release : [v0.1.0](https://github.com/AssFrdz/Kadi-back/releases/tag/v0.1.0), avec le jar exécutable, ce dossier et le code source (zip et tar.gz), construits par l'intégration continue à partir du tag. 236 tests au total pour le back, tous verts (unitaires, propriétés, intégration sur PostgreSQL, règles d'architecture). Le front correspondant est dans [Kadi-front](https://github.com/AssFrdz/Kadi-front). Les fiches complètes sont dans `doc/features/`.
 

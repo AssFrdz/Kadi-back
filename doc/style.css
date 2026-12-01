@@ -210,7 +210,8 @@ td {
 
 td:first-child { font-weight: 500; color: var(--encre); }
 
-td code { white-space: nowrap; }
+/* un chemin d'API ne déborde jamais de sa colonne : coupé en dernier recours s'il est trop long */
+td code { white-space: normal; overflow-wrap: anywhere; hyphens: none; }
 
 td em { color: var(--accent); font-style: normal; font-weight: 500; }
 
