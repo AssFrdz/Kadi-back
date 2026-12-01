@@ -237,7 +237,7 @@ Sur l'exemple du scénario de Karim, la référence vaut 1,09 € avec une confi
 
 **Limites.** Le contributeur est un identifiant anonyme, falsifiable sans comptes : le plafond par contributeur limite l'effet sans l'empêcher. Les poids des preuves et les seuils restent fixés a priori. Sur Open Prices, la plupart des couples n'ont qu'un témoin : la confiance affichée sera souvent faible tant que Kadi n'aura pas ses propres contributeurs.
 
-**Part IA / part humaine.** Valeurs déclarées par le responsable de la feature dans `doc/part-ia/F2-prix-fiable.json` ; la lecture détaillée est dans la fiche de F2. La part humaine porte sur la conception des tests (quels cas vérifier, quels oracles) et sur l'écriture des tests les plus simples ; le code des tests a surtout été écrit par l'assistant.
+**Part IA / part humaine.** Valeurs déclarées par le responsable de la feature dans `doc/part-ia/F2-prix-fiable.json` ; la lecture détaillée est dans la fiche de F2. Le bas niveau tient tous ses plafonds ; deux objectifs du haut niveau ne sont pas tenus et sont déclarés : **Validation** (30 % pour un plafond de 20 %) et **Algorithmique** (35 % pour 30 %). La part humaine porte sur la conception des tests (quels cas vérifier, quels oracles) et sur l'écriture des tests les plus simples ; le code des tests a surtout été écrit par l'assistant.
 
 ![](part-ia/F2-prix-fiable.svg){.araignee}
 
