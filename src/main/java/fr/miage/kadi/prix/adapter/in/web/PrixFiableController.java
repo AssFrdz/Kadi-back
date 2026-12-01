@@ -1,5 +1,7 @@
 package fr.miage.kadi.prix.adapter.in.web;
 
+import fr.miage.kadi.catalogue.adapter.in.web.UtilisateurCourant;
+import fr.miage.kadi.catalogue.domain.model.IdentifiantCompte;
 import fr.miage.kadi.prix.adapter.in.web.PrixFiableDto.ControleReponse;
 import fr.miage.kadi.prix.adapter.in.web.PrixFiableDto.PrixDeReferenceReponse;
 import fr.miage.kadi.prix.adapter.in.web.PrixFiableDto.ReleveEnregistreReponse;
@@ -32,6 +34,9 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Prix fiable", description = "F2 : prix de référence d'un produit dans un magasin, et saisie contrôlée d'un relevé")
 class PrixFiableController {
 
+    /** Préfixe du contributeur d'une saisie faite dans Kadi ; l'import garde ses propres contributeurs. */
+    static final String PREFIXE_COMPTE = "compte:";
+
     private final ConsulterPrixDeReference consulter;
     private final EnregistrerReleve enregistrer;
 
@@ -61,17 +66,17 @@ class PrixFiableController {
             description = "Le prix est contrôlé face à la référence existante. Un prix inhabituel n'est enregistré "
                     + "qu'après confirmation : renvoyer la même saisie avec confirmerMalgreAlerte = true.")
     @ApiResponse(responseCode = "201", description = "Relevé enregistré, avec le résultat du contrôle")
-    @ApiResponse(responseCode = "400", description = "Saisie invalide (prix négatif, date future, contributeur vide…)")
+    @ApiResponse(responseCode = "400", description = "Saisie invalide (prix négatif, date future…), ou profil absent ou inconnu dans X-Utilisateur-Id")
     @ApiResponse(responseCode = "404", description = "Produit ou magasin inconnu")
     @ApiResponse(responseCode = "422", description = "Prix inhabituel non confirmé : rien n'est enregistré")
-    ResponseEntity<?> saisir(@Valid @RequestBody SaisieReleveDto saisie) {
+    ResponseEntity<?> saisir(@UtilisateurCourant IdentifiantCompte contributeur, @Valid @RequestBody SaisieReleveDto saisie) {
         ResultatEnregistrement resultat = enregistrer.enregistrer(new DemandeDeReleve(
                 saisie.produitId(),
                 saisie.magasinId(),
                 new Montant(saisie.prix()),
                 saisie.unite() == null ? UniteDePrix.PIECE : saisie.unite(),
                 saisie.preuve() == null ? TypeDePreuve.SAISIE : saisie.preuve(),
-                saisie.contributeur(),
+                PREFIXE_COMPTE + contributeur.valeur(),
                 Boolean.TRUE.equals(saisie.enPromotion()),
                 saisie.releveLe(),
                 Boolean.TRUE.equals(saisie.confirmerMalgreAlerte())));

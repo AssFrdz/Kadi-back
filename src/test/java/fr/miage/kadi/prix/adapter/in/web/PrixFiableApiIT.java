@@ -1,5 +1,6 @@
 package fr.miage.kadi.prix.adapter.in.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -37,6 +38,7 @@ class PrixFiableApiIT {
     private long lait;
     private long yaourt;
     private long clichy;
+    private long karim;
 
     @BeforeEach
     void preparer() {
@@ -45,6 +47,7 @@ class PrixFiableApiIT {
                 Long.class, enseigne);
         lait = jdbc.queryForObject("INSERT INTO produit (libelle, code_barres) VALUES ('Lait test API', '2999999999981') RETURNING id", Long.class);
         yaourt = jdbc.queryForObject("INSERT INTO produit (libelle, code_barres) VALUES ('Yaourt test API', '2999999999982') RETURNING id", Long.class);
+        karim = jdbc.queryForObject("SELECT id FROM compte_utilisateur WHERE nom_affiche LIKE 'Karim%'", Long.class);
         inserer("1.09", 3, "TICKET", "A");
         inserer("1.09", 7, "ETIQUETTE", "B");
         inserer("1.12", 12, "ETIQUETTE", "C");
@@ -94,12 +97,16 @@ class PrixFiableApiIT {
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.releve.id").isNumber())
                 .andExpect(jsonPath("$.controle.statut").value("INHABITUEL"));
+
+        // le contributeur est le profil choisi (en-tête), pas un texte envoyé par le front
+        assertThat(jdbc.queryForObject("SELECT contributeur FROM releve_de_prix WHERE source = 'KADI'", String.class))
+                .isEqualTo("compte:" + karim);
     }
 
     @Test
-    void une_saisie_invalide_renvoie_400() throws Exception {
-        mockMvc.perform(post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"produitId\": %d, \"magasinId\": %d, \"prix\": -1.00, \"contributeur\": \"Karim\"}".formatted(lait, clichy)))
+    void une_saisie_invalide_ou_sans_profil_renvoie_400() throws Exception {
+        mockMvc.perform(post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON).header("X-Utilisateur-Id", karim)
+                        .content("{\"produitId\": %d, \"magasinId\": %d, \"prix\": -1.00}".formatted(lait, clichy)))
                 .andExpect(status().isBadRequest());
         mockMvc.perform(post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"produitId\": %d, \"magasinId\": %d, \"prix\": 1.10}".formatted(lait, clichy)))
@@ -107,8 +114,8 @@ class PrixFiableApiIT {
     }
 
     private org.springframework.test.web.servlet.RequestBuilder saisie(String prix, boolean confirmer) {
-        return post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON).content("""
-                {"produitId": %d, "magasinId": %d, "prix": %s, "preuve": "ETIQUETTE", "contributeur": "Karim", "confirmerMalgreAlerte": %s}
+        return post("/api/v1/releves").contentType(MediaType.APPLICATION_JSON).header("X-Utilisateur-Id", karim).content("""
+                {"produitId": %d, "magasinId": %d, "prix": %s, "preuve": "ETIQUETTE", "confirmerMalgreAlerte": %s}
                 """.formatted(lait, clichy, prix, confirmer));
     }
 
