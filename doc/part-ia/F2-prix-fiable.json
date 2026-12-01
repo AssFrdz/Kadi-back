@@ -1,0 +1,16 @@
+{
+  "titre": "Part IA par compétence — F2 Prix fiable",
+  "commentaire": "Valeurs déclarées par le responsable de la feature. Bas niveau : remplacer chaque valeur ia par la part IA réelle (0 à 100), puis lancer python doc/outils/araignee.py doc/part-ia/F2-prix-fiable.json doc/part-ia/F2-prix-fiable.svg",
+  "axes": [
+    { "nom": "Code", "niveau": "bas", "ia": 85, "plafond": 90 },
+    { "nom": "Tests", "niveau": "bas", "ia": 70, "plafond": 70 },
+    { "nom": "CI/CD", "niveau": "bas", "ia": 90, "plafond": 90 },
+    { "nom": "Rédaction", "niveau": "bas", "ia": 70, "plafond": 70 },
+    { "nom": "Débogage", "niveau": "bas", "ia": 70, "plafond": 70 },
+    { "nom": "Validation", "niveau": "haut", "ia": 30, "plafond": 20 },
+    { "nom": "Algorithmique", "niveau": "haut", "ia": 35, "plafond": 30 },
+    { "nom": "Spécification", "niveau": "haut", "ia": 35, "plafond": 40 },
+    { "nom": "Conception", "niveau": "haut", "ia": 20, "plafond": 30 },
+    { "nom": "Idéation", "niveau": "haut", "ia": 15, "plafond": 30 }
+  ]
+}

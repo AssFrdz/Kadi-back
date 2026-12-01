@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kadi · Les bons comptes font les bonnes courses</title>
+  <meta name="description" content="Kadi aide les ménages à payer le juste prix et à savoir pourquoi : liste de courses, prix fiables, comparaison des magasins. Projet M1 MIAGE Apprentissage, Université Paris Nanterre.">
+  <link rel="icon" href="logo-kadi.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="contenu hero-grille">
+      <div>
+        <p class="sur-titre">Projet M1 MIAGE Apprentissage · Université Paris Nanterre</p>
+        <h1>Kadi</h1>
+        <p class="devise">Les bons comptes font les bonnes courses.</p>
+        <p class="accroche">Kadi aide les ménages qui comptent chaque euro à <strong>payer le juste prix et savoir pourquoi</strong> : construire sa liste comme on parle, se fier à un prix qu'une erreur de saisie ne peut pas fausser, choisir le magasin qui vaut vraiment le détour.</p>
+        <nav class="actions">
+          <a class="bouton" href="dossier.pdf">Dossier de projet (PDF)</a>
+          <a class="bouton secondaire" href="https://github.com/AssFrdz/Kadi-back/releases">Versions</a>
+          <a class="bouton secondaire" href="https://github.com/AssFrdz/Kadi-back">Code du back</a>
+          <a class="bouton secondaire" href="https://github.com/AssFrdz/Kadi-front">Code du front</a>
+        </nav>
+      </div>
+      <img class="logo" src="logo-kadi.png" alt="Logo de Kadi">
+    </div>
+  </header>
+
+  <main class="contenu">
+    <section>
+      <h2>Le projet</h2>
+      <p>Le prix des courses est devenu un sujet de tension dans beaucoup de foyers. Les comparateurs répondent bien à la question « où est-ce le moins cher ? ». Les ménages que nous visons s'en posent une autre : <strong>est-ce que je me fais avoir, et qu'est-ce que je fais cette semaine avec ce qu'il me reste ?</strong></p>
+      <p>Trois mécanismes leur échappent, parce qu'aucun ne se lit sur l'étiquette : la <strong>réduflation</strong> (le paquet rétrécit, le prix reste), la <strong>fausse bonne affaire</strong> (une réduction calculée sur un prix jamais pratiqué) et le <strong>détour qui coûte</strong> (8 km de plus pour gagner 3 €). Kadi transforme ces angles morts en informations chiffrées, puis en décisions.</p>
+      <blockquote>Ce que l'étiquette ne dit pas, Kadi le calcule.</blockquote>
+    </section>
+
+    <section>
+      <h2>Fonctionnalités</h2>
+      <p class="discret">Chaque feature touche les quatre couches (base de données, back, API REST, front), est portée par une seule personne et repose sur un algorithme identifié, comparé à une solution exhaustive sur de petites instances.</p>
+
+      <h3 class="jalon">v0.1.0 · 24 novembre 2026</h3>
+      <div class="grille">
+        <article class="carte livree">
+          <p class="etat">Livrée</p>
+          <h4>F1 · Construire ma liste</h4>
+          <p>Chercher un produit comme on l'écrit, même avec une faute (« yaort »), choisir entre un besoin générique et un produit précis, et retrouver sa liste d'une session à l'autre. Les besoins personnels sont modérés par un administrateur.</p>
+          <p class="algo">Normalisation, trigrammes <code>pg_trgm</code>, similarité de Dice</p>
+          <p class="auteur">Assia FERRADJ</p>
+        </article>
+        <article class="carte livree">
+          <p class="etat">Livrée</p>
+          <h4>F2 · Prix fiable</h4>
+          <p>Un prix de référence qu'une faute de frappe ne peut pas fausser, avec sa confiance et les relevés retenus ou écartés. Une saisie inhabituelle (0,10 € au lieu de 1,10 €) est signalée avant d'être enregistrée.</p>
+          <p class="algo">Médiane pondérée par sélection rapide, MAD, score z robuste, taille effective de Kish</p>
+          <p class="auteur">Adam BENDJEBBAR</p>
+        </article>
+        <article class="carte">
+          <p class="etat">Non livrée en v0.1.0</p>
+          <h4>F3 · Où acheter ce produit</h4>
+          <p>Ne garder que les magasins qui valent le coup : le moins cher, le plus proche, le prix le plus sûr, et dire pourquoi chaque autre magasin est écarté.</p>
+          <p class="algo">Front de Pareto, algorithme de Kung en O(n log n)</p>
+          <p class="auteur">Amal BENATALLAH</p>
+        </article>
+      </div>
+
+      <h3 class="jalon">v0.2.0 · 8 décembre 2026 · prévues</h3>
+      <div class="grille">
+        <article class="carte prevue">
+          <h4>F4 · Import de tickets</h4>
+          <p class="algo">Machine à états, algorithme hongrois</p>
+          <p class="auteur">Assia FERRADJ</p>
+        </article>
+        <article class="carte prevue">
+          <h4>F5 · Vérification des promotions</h4>
+          <p class="algo">Minimum glissant sur 30 jours par file monotone</p>
+          <p class="auteur">Adam BENDJEBBAR</p>
+        </article>
+        <article class="carte prevue">
+          <h4>F6 · Optimiser ma liste</h4>
+          <p class="algo">Held–Karp, front coût / temps</p>
+          <p class="auteur">Amal BENATALLAH</p>
+        </article>
+      </div>
+
+      <h3 class="jalon">v1.0.0 · 19 janvier 2027 · prévues</h3>
+      <div class="grille">
+        <article class="carte prevue">
+          <h4>F7 · Mon inflation</h4>
+          <p class="algo">Indices de Laspeyres, Paasche et Fisher chaînés</p>
+          <p class="auteur">Assia FERRADJ</p>
+        </article>
+        <article class="carte prevue">
+          <h4>F8 · Alertes prix</h4>
+          <p class="algo">Médiane glissante, CUSUM, hystérésis</p>
+          <p class="auteur">Adam BENDJEBBAR</p>
+        </article>
+        <article class="carte prevue">
+          <h4>F9 · Alternatives</h4>
+          <p class="algo">Sac à dos à choix multiples</p>
+          <p class="auteur">Amal BENATALLAH</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Architecture</h2>
+      <p class="schema">Front Angular → API REST <code>/api/v1</code> (Spring Boot 4, OpenAPI) → back Java 21 en architecture hexagonale → PostgreSQL 17 (<code>pg_trgm</code>, migrations Flyway)</p>
+      <p>Le back est découpé en un module par domaine fonctionnel (<code>catalogue</code>, <code>prix</code>, <code>comparaison</code>). Les règles de dépendance de l'architecture hexagonale sont vérifiées par ArchUnit à chaque build. Les algorithmes sont testés par des tests de propriétés (jqwik) face à un oracle, et les tests d'intégration tournent sur un vrai PostgreSQL (Testcontainers). Chaque tag publie automatiquement une release avec le jar et le dossier.</p>
+      <p>Les données viennent de sources ouvertes : fiches produits <a href="https://world.openfoodfacts.org/">Open Food Facts</a> et relevés de prix <a href="https://prices.openfoodfacts.org/">Open Prices</a>.</p>
+    </section>
+
+    <section>
+      <h2>Équipe</h2>
+      <ul class="equipe">
+        <li><strong>Amal BENATALLAH</strong><span>L'optimisation de la décision d'achat</span></li>
+        <li><strong>Adam BENDJEBBAR</strong><span>Le juste prix</span></li>
+        <li><strong>Assia FERRADJ</strong><span>La donnée d'achat et son histoire</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Part IA / part humaine</h2>
+      <p>L'IA assiste, l'humain reste l'auteur. La part de l'IA générative est déclarée par compétence et par livrable : pour le haut niveau (idéation, conception, algorithmique…), la part humaine face au plancher que l'équipe se fixe ; pour le bas niveau (code, tests, CI/CD…), la part de l'IA face au plafond qu'elle s'autorise. Le détail et la lecture de chaque graphe sont dans le dossier.</p>
+      <div class="araignees">
+        <figure>
+          <img src="part-ia.png" alt="Graphe en araignée de la part IA au lancement du projet">
+          <figcaption>Dossier de lancement</figcaption>
+        </figure>
+        <figure>
+          <img src="part-ia/F1-construire-ma-liste.svg" alt="Graphe en araignée de la part IA pour F1 Construire ma liste">
+          <figcaption>F1 · Construire ma liste</figcaption>
+        </figure>
+        <figure>
+          <img src="part-ia/F2-prix-fiable.svg" alt="Graphe en araignée de la part IA pour F2 Prix fiable">
+          <figcaption>F2 · Prix fiable</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="contenu">
+    <p>Kadi · M1 MIAGE Apprentissage · Université Paris Nanterre · 2026-2027 · <a href="https://github.com/AssFrdz/Kadi-back">AssFrdz/Kadi-back</a> · <a href="https://github.com/AssFrdz/Kadi-front">AssFrdz/Kadi-front</a></p>
+  </footer>
+</body>
+</html>
