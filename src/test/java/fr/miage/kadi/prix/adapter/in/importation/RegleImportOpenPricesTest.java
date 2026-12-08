@@ -94,6 +94,19 @@ class RegleImportOpenPricesTest {
         assertThat(lire(sansLibelle).releve().libelleProduit()).isEqualTo("Produit 3560070283484");
     }
 
+    @Test
+    void la_position_du_magasin_est_lue_et_une_position_inexploitable_n_empeche_pas_l_import() {
+        ReleveAImporter avecPosition = lire(ligne("1.25", "PRICE_TAG", "Lidl", "Lidl")).releve();
+        ReleveAImporter sansPosition = lire(ligne("1.25", "PRICE_TAG", "Lidl", "Lidl").replace("48.9041234", "")).releve();
+        ReleveAImporter horsBornes = lire(ligne("1.25", "PRICE_TAG", "Lidl", "Lidl").replace("48.9041234", "91")).releve();
+
+        assertThat(avecPosition.latitude()).isEqualByComparingTo("48.904123");
+        assertThat(avecPosition.longitude()).isEqualByComparingTo("2.305679");
+        assertThat(sansPosition.latitude()).isNull();
+        assertThat(sansPosition.longitude()).isNull();
+        assertThat(horsBornes.latitude()).isNull();
+    }
+
     private static Lecture lire(String ligne) {
         return RegleImportOpenPrices.lire(ligne);
     }
@@ -101,6 +114,6 @@ class RegleImportOpenPricesTest {
     /** Une ligne au format de extraire_open_prices.py, inspirée d'un vrai relevé de l'export. */
     private static String ligne(String prix, String preuve, String magasin, String marque) {
         return String.join("\t", "42629", "3560070283484", "Épinards", prix, "", "false", "2024-10-28",
-                "a91f5c8b", preuve, "NODE", "4966187139", magasin, marque);
+                "a91f5c8b", preuve, "NODE", "4966187139", magasin, marque, "48.9041234", "2.3056789");
     }
 }

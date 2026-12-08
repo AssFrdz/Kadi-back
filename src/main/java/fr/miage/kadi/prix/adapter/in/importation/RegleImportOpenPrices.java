@@ -5,6 +5,7 @@ import fr.miage.kadi.prix.domain.model.Montant;
 import fr.miage.kadi.prix.domain.model.TypeDePreuve;
 import fr.miage.kadi.prix.domain.model.UniteDePrix;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -33,7 +34,9 @@ final class RegleImportOpenPrices {
     private static final int OSM_ID = 10;
     private static final int MAGASIN = 11;
     private static final int MARQUE = 12;
-    static final int NOMBRE_DE_COLONNES = 13;
+    private static final int LATITUDE = 13;
+    private static final int LONGITUDE = 14;
+    static final int NOMBRE_DE_COLONNES = 15;
 
     /** Open Prices ne donne que le jour : le relevé est daté de midi, heure de Paris. */
     private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
@@ -82,6 +85,7 @@ final class RegleImportOpenPrices {
         String nomMagasin = premierNonVide(c[MAGASIN], c[MARQUE], "Magasin " + referenceMagasin);
         String libelle = premierNonVide(c[LIBELLE], "Produit " + codeBarres);
         String contributeur = "openprices:" + premierNonVide(c[CONTRIBUTEUR], "inconnu");
+        BigDecimal[] position = position(c[LATITUDE], c[LONGITUDE]);
         return new Lecture(new ReleveAImporter(
                 SOURCE,
                 c[ID].strip(),
@@ -95,7 +99,9 @@ final class RegleImportOpenPrices {
                 jour.atTime(LocalTime.NOON).atZone(PARIS).toInstant(),
                 preuve(c[TYPE_PREUVE]),
                 tronquer(contributeur, 64),
-                Boolean.parseBoolean(c[EN_PROMOTION].strip())), null);
+                Boolean.parseBoolean(c[EN_PROMOTION].strip()),
+                position[0],
+                position[1]), null);
     }
 
     /**
@@ -131,6 +137,23 @@ final class RegleImportOpenPrices {
             case "LITER", "LITRE" -> UniteDePrix.LITRE;
             default -> UniteDePrix.PIECE;
         };
+    }
+
+    /**
+     * La position du magasin, arrondie à 6 décimales (environ 10 cm). Absente ou hors bornes, elle est ignorée
+     * sans rejeter le relevé : son prix reste utile à F2, seul F3 ne pourra pas comparer ce magasin.
+     */
+    static BigDecimal[] position(String latitude, String longitude) {
+        try {
+            BigDecimal lat = new BigDecimal(latitude.strip()).setScale(6, RoundingMode.HALF_UP);
+            BigDecimal lon = new BigDecimal(longitude.strip()).setScale(6, RoundingMode.HALF_UP);
+            if (lat.abs().compareTo(BigDecimal.valueOf(90)) <= 0 && lon.abs().compareTo(BigDecimal.valueOf(180)) <= 0) {
+                return new BigDecimal[] {lat, lon};
+            }
+        } catch (NumberFormatException e) {
+            // position absente ou illisible : le relevé est gardé sans position
+        }
+        return new BigDecimal[] {null, null};
     }
 
     /** Un prix strictement positif, au centime : 1.990 est accepté, 1.995 est refusé plutôt qu'arrondi. */

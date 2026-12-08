@@ -37,7 +37,8 @@ public class ImportService implements ImporterDesReleves {
             recus++;
             long enseigneId = enseignes.computeIfAbsent(releve.enseigne(), stockage::enseigne);
             long magasinId = magasins.computeIfAbsent(releve.referenceMagasin(),
-                    reference -> stockage.magasin(reference, releve.nomMagasin(), enseigneId));
+                    reference -> stockage.magasin(reference, releve.nomMagasin(), enseigneId,
+                            releve.latitude(), releve.longitude()));
             long produitId = produits.computeIfAbsent(releve.codeBarres(),
                     code -> stockage.produit(code, releve.libelleProduit()));
             lot.add(new ReleveAEcrire(produitId, magasinId, releve));

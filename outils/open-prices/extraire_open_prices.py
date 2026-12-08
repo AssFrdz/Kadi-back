@@ -20,12 +20,13 @@ COLONNES = [
     "id", "product_code", "product_product_name", "product_name", "price", "price_per",
     "price_is_discounted", "date", "owner", "proof_type", "location_osm_type", "location_osm_id",
     "location_osm_name", "location_osm_brand", "location_osm_address_country_code",
+    "location_osm_lat", "location_osm_lon",
     "currency", "type", "duplicate_of",
 ]
 
 ENTETE = [
     "id", "code_barres", "libelle", "prix", "prix_par", "en_promotion", "date", "contributeur",
-    "type_preuve", "osm_type", "osm_id", "magasin", "marque",
+    "type_preuve", "osm_type", "osm_id", "magasin", "marque", "latitude", "longitude",
 ]
 
 
@@ -89,6 +90,8 @@ def main():
                 entier(ligne.location_osm_id),
                 texte(ligne.location_osm_name),
                 texte(ligne.location_osm_brand),
+                texte(ligne.location_osm_lat),
+                texte(ligne.location_osm_lon),
             ]
             fichier.write("\t".join(cellules) + "\n")
     print(f"{len(france)} relevés français écrits dans {args.sortie}")

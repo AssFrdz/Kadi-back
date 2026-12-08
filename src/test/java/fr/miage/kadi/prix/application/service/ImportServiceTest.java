@@ -8,6 +8,7 @@ import fr.miage.kadi.prix.application.port.out.StockageDesImports;
 import fr.miage.kadi.prix.domain.model.Montant;
 import fr.miage.kadi.prix.domain.model.TypeDePreuve;
 import fr.miage.kadi.prix.domain.model.UniteDePrix;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,7 +40,7 @@ class ImportServiceTest {
     private static ReleveAImporter releve(String reference, String magasin, String enseigne, String codeBarres) {
         return new ReleveAImporter("OPEN_PRICES", reference, codeBarres, "Produit " + codeBarres, magasin, "Magasin " + magasin,
                 enseigne, Montant.de("1.25"), UniteDePrix.PIECE, Instant.parse("2026-11-01T11:00:00Z"), TypeDePreuve.ETIQUETTE,
-                "openprices:abc", false);
+                "openprices:abc", false, null, null);
     }
 
     /** Un faux stockage qui retient les appels et, comme la base, ignore un relevé déjà importé. */
@@ -59,7 +60,7 @@ class ImportServiceTest {
         }
 
         @Override
-        public long magasin(String referenceExterne, String nom, long enseigneId) {
+        public long magasin(String referenceExterne, String nom, long enseigneId, BigDecimal latitude, BigDecimal longitude) {
             appelsMagasin.add(referenceExterne);
             return identifiants.computeIfAbsent("m:" + referenceExterne, cle -> (long) identifiants.size() + 1);
         }

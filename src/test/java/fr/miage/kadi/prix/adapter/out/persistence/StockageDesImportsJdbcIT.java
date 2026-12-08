@@ -7,6 +7,7 @@ import fr.miage.kadi.prix.application.port.out.StockageDesImports.ReleveAEcrire;
 import fr.miage.kadi.prix.domain.model.Montant;
 import fr.miage.kadi.prix.domain.model.TypeDePreuve;
 import fr.miage.kadi.prix.domain.model.UniteDePrix;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -29,18 +30,29 @@ class StockageDesImportsJdbcIT {
     @Test
     void enseigne_magasin_et_produit_sont_crees_une_fois_puis_retrouves() {
         long enseigne = stockage.enseigne("Lidl (test)");
-        long magasin = stockage.magasin("node/999999001", "Lidl Clichy", enseigne);
+        long magasin = stockage.magasin("node/999999001", "Lidl Clichy", enseigne, null, null);
         long produit = stockage.produit("2999999999993", "Café test");
 
         assertThat(stockage.enseigne("Lidl (test)")).isEqualTo(enseigne);
-        assertThat(stockage.magasin("node/999999001", "Lidl Clichy", enseigne)).isEqualTo(magasin);
+        assertThat(stockage.magasin("node/999999001", "Lidl Clichy", enseigne, null, null)).isEqualTo(magasin);
         assertThat(stockage.produit("2999999999993", "Café test")).isEqualTo(produit);
+    }
+
+    @Test
+    void un_magasin_importe_sans_position_la_recoit_quand_l_import_est_relance() {
+        long enseigne = stockage.enseigne("Lidl (test)");
+        long magasin = stockage.magasin("node/999999001", "Lidl Clichy", enseigne, null, null);
+
+        stockage.magasin("node/999999001", "Lidl Clichy", enseigne, new BigDecimal("48.904123"), new BigDecimal("2.305679"));
+
+        assertThat(jdbc.queryForObject("SELECT latitude FROM magasin WHERE id = ?", BigDecimal.class, magasin))
+                .isEqualByComparingTo("48.904123");
     }
 
     @Test
     void relancer_l_import_n_ajoute_aucun_releve_en_double() {
         long enseigne = stockage.enseigne("Lidl (test)");
-        long magasin = stockage.magasin("node/999999001", "Lidl Clichy", enseigne);
+        long magasin = stockage.magasin("node/999999001", "Lidl Clichy", enseigne, null, null);
         long produit = stockage.produit("2999999999993", "Café test");
         List<ReleveAEcrire> lot = List.of(
                 new ReleveAEcrire(produit, magasin, releve("test-1", "3.49")),
@@ -56,6 +68,6 @@ class StockageDesImportsJdbcIT {
     private static ReleveAImporter releve(String reference, String prix) {
         return new ReleveAImporter("OPEN_PRICES", reference, "2999999999993", "Café test", "node/999999001", "Lidl Clichy",
                 "Lidl (test)", Montant.de(prix), UniteDePrix.PIECE, Instant.parse("2026-11-01T11:00:00Z"),
-                TypeDePreuve.ETIQUETTE, "openprices:abc", false);
+                TypeDePreuve.ETIQUETTE, "openprices:abc", false, null, null);
     }
 }

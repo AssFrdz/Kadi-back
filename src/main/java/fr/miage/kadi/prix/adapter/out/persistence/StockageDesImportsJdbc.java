@@ -2,6 +2,7 @@ package fr.miage.kadi.prix.adapter.out.persistence;
 
 import fr.miage.kadi.prix.application.port.in.ReleveAImporter;
 import fr.miage.kadi.prix.application.port.out.StockageDesImports;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.List;
@@ -29,11 +30,14 @@ class StockageDesImportsJdbc implements StockageDesImports {
     }
 
     @Override
-    public long magasin(String referenceExterne, String nom, long enseigneId) {
+    public long magasin(String referenceExterne, String nom, long enseigneId, BigDecimal latitude, BigDecimal longitude) {
+        // un magasin déjà importé garde son nom et son enseigne, et reçoit sa position s'il n'en avait pas
         jdbc.update("""
-                INSERT INTO magasin (enseigne_id, nom, reference_externe) VALUES (?, ?, ?)
-                ON CONFLICT (reference_externe) DO NOTHING
-                """, enseigneId, nom, referenceExterne);
+                INSERT INTO magasin (enseigne_id, nom, reference_externe, latitude, longitude) VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (reference_externe) DO UPDATE
+                    SET latitude = COALESCE(magasin.latitude, EXCLUDED.latitude),
+                        longitude = COALESCE(magasin.longitude, EXCLUDED.longitude)
+                """, enseigneId, nom, referenceExterne, latitude, longitude);
         return jdbc.queryForObject("SELECT id FROM magasin WHERE reference_externe = ?", Long.class, referenceExterne);
     }
 
