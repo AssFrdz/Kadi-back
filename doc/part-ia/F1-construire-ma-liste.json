@@ -1,5 +1,5 @@
 {
-  "titre": "Part IA par compétence — F1 Construire ma liste",
+  "titre": "Part IA par compétence — F1 Liste et catalogue de produits",
   "commentaire": "Valeurs déclarées par la responsable de la feature. Bas niveau : remplacer null par la part IA (0 à 100), puis lancer python doc/outils/araignee.py doc/part-ia/F1-construire-ma-liste.json doc/part-ia/F1-construire-ma-liste.svg",
   "axes": [
     { "nom": "Code", "niveau": "bas", "ia": 85, "plafond": 70 },

@@ -45,23 +45,23 @@
       <div class="grille">
         <article class="carte livree">
           <p class="etat">Livrée</p>
-          <h4>F1 · Construire ma liste</h4>
+          <h4>F1 · Construction et gestion d'une liste et d'un catalogue de produits</h4>
           <p>Chercher un produit comme on l'écrit, même avec une faute (« yaort »), choisir entre un besoin générique et un produit précis, et retrouver sa liste d'une session à l'autre. Les besoins personnels sont modérés par un administrateur.</p>
           <p class="algo">Normalisation, trigrammes <code>pg_trgm</code>, similarité de Dice</p>
           <p class="auteur">Assia FERRADJ</p>
         </article>
         <article class="carte livree">
           <p class="etat">Livrée</p>
-          <h4>F2 · Prix fiable</h4>
+          <h4>F2 · Algorithme de recherche fiable de prix</h4>
           <p>Un prix de référence qu'une faute de frappe ne peut pas fausser, avec sa confiance et les relevés retenus ou écartés. Une saisie inhabituelle (0,10 € au lieu de 1,10 €) est signalée avant d'être enregistrée.</p>
           <p class="algo">Médiane pondérée par sélection rapide, MAD, score z robuste, taille effective de Kish</p>
           <p class="auteur">Adam BENDJEBBAR</p>
         </article>
         <article class="carte">
-          <p class="etat">Non livrée en v0.1.0</p>
+          <p class="etat">Reportée en v0.2.0</p>
           <h4>F3 · Où acheter ce produit</h4>
           <p>Ne garder que les magasins qui valent le coup : le moins cher, le plus proche, le prix le plus sûr, et dire pourquoi chaque autre magasin est écarté.</p>
-          <p class="algo">Front de Pareto, algorithme de Kung en O(n log n)</p>
+          <p class="algo">Front de Pareto sur le prix, la distance à vol d'oiseau et la confiance</p>
           <p class="auteur">Amal BENATALLAH</p>
         </article>
       </div>
@@ -75,12 +75,12 @@
         </article>
         <article class="carte prevue">
           <h4>F5 · Vérification des promotions</h4>
-          <p class="algo">Minimum glissant sur 30 jours par file monotone</p>
+          <p class="algo">Plus bas prix des 30 derniers jours, prix unitaire effectif</p>
           <p class="auteur">Adam BENDJEBBAR</p>
         </article>
         <article class="carte prevue">
           <h4>F6 · Optimiser ma liste</h4>
-          <p class="algo">Held–Karp, front coût / temps</p>
+          <p class="algo">Au plus deux magasins, toutes les combinaisons essayées</p>
           <p class="auteur">Amal BENATALLAH</p>
         </article>
       </div>
@@ -130,12 +130,12 @@
           <figcaption>Dossier de lancement</figcaption>
         </figure>
         <figure>
-          <img src="part-ia/F1-construire-ma-liste.svg" alt="Graphe en araignée de la part IA pour F1 Construire ma liste">
-          <figcaption>F1 · Construire ma liste</figcaption>
+          <img src="part-ia/F1-construire-ma-liste.svg" alt="Graphe en araignée de la part IA pour F1 Construction et gestion d'une liste et d'un catalogue de produits">
+          <figcaption>F1 · Construction et gestion d'une liste et d'un catalogue de produits</figcaption>
         </figure>
         <figure>
-          <img src="part-ia/F2-prix-fiable.svg" alt="Graphe en araignée de la part IA pour F2 Prix fiable">
-          <figcaption>F2 · Prix fiable</figcaption>
+          <img src="part-ia/F2-prix-fiable.svg" alt="Graphe en araignée de la part IA pour F2 Algorithme de recherche fiable de prix">
+          <figcaption>F2 · Algorithme de recherche fiable de prix</figcaption>
         </figure>
       </div>
     </section>

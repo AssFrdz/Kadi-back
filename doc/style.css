@@ -220,6 +220,11 @@ td em { color: var(--accent); font-style: normal; font-weight: 500; }
 img.araignee, .araignee { display: block; width: 100%; height: auto; margin: 1mm 0 2mm; }
 p:has(> img.araignee) { margin: 0; break-inside: avoid; }
 
+/* ---------- Diagrammes (doc/diagrammes/*.svg) : architecture, UML, circuit d'une feature ---------- */
+figure { margin: 2mm 0 3mm; break-inside: avoid; }
+figure img.diagramme { display: block; width: 100%; height: auto; }
+figure figcaption { margin-top: 1mm; text-align: center; font-size: 7.5pt; color: var(--discret); }
+
 /* aération : chaque section est séparée de la précédente par un filet */
 h1:not(.title):not(.partie) {
   margin-top: 8mm;

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" font-family="'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" fill="#2f4a3b">
+<defs>
+  <marker id="appel2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0c3d26"/>
+  </marker>
+  <marker id="retour2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L10,5 L0,10" fill="none" stroke="#0c3d26" stroke-width="1.4"/>
+  </marker>
+</defs>
+
+<g font-size="8">
+  <rect x="10" y="10" width="80" height="32" rx="3" fill="#dcefd5" stroke="#0c3d26"/>
+  <text x="50" y="23" text-anchor="middle" font-weight="700" fill="#0c3d26">Front</text>
+  <text x="50" y="35" text-anchor="middle" fill="#51675a">« Prix d'un produit »</text>
+
+  <rect x="113" y="10" width="104" height="32" rx="3" fill="#f5f0e4" stroke="#0c3d26"/>
+  <text x="165" y="23" text-anchor="middle" font-weight="700" fill="#0c3d26">PrixFiableController</text>
+  <text x="165" y="35" text-anchor="middle" fill="#51675a">adaptateur web</text>
+
+  <rect x="243" y="10" width="104" height="32" rx="3" fill="#f5f0e4" stroke="#0c3d26"/>
+  <text x="295" y="23" text-anchor="middle" font-weight="700" fill="#0c3d26">PrixFiableService</text>
+  <text x="295" y="35" text-anchor="middle" fill="#51675a">sans Spring</text>
+
+  <rect x="378" y="10" width="104" height="32" rx="3" fill="#f5f0e4" stroke="#0c3d26"/>
+  <text x="430" y="23" text-anchor="middle" font-weight="700" fill="#0c3d26">RelevesDePrix</text>
+  <text x="430" y="35" text-anchor="middle" fill="#51675a">port de sortie</text>
+
+  <rect x="503" y="10" width="104" height="32" rx="3" fill="#f5f0e4" stroke="#0c3d26"/>
+  <text x="555" y="23" text-anchor="middle" font-weight="700" fill="#0c3d26">CalculPrixDeReference</text>
+  <text x="555" y="35" text-anchor="middle" fill="#51675a">domaine, Java pur</text>
+
+  <rect x="613" y="10" width="100" height="32" rx="3" fill="#f5f0e4" stroke="#0c3d26"/>
+  <text x="663" y="23" text-anchor="middle" font-weight="700" fill="#0c3d26">MedianePonderee</text>
+  <text x="663" y="35" text-anchor="middle" fill="#51675a">sélection rapide</text>
+</g>
+
+<g stroke="#51675a" stroke-dasharray="3 3">
+  <line x1="50" y1="42" x2="50" y2="350"/>
+  <line x1="165" y1="42" x2="165" y2="350"/>
+  <line x1="295" y1="42" x2="295" y2="350"/>
+  <line x1="430" y1="42" x2="430" y2="350"/>
+  <line x1="555" y1="42" x2="555" y2="350"/>
+  <line x1="663" y1="42" x2="663" y2="350"/>
+</g>
+
+<g fill="#ffffff" stroke="#0c3d26">
+  <rect x="161" y="66" width="8" height="272"/>
+  <rect x="291" y="90" width="8" height="236"/>
+  <rect x="551" y="164" width="8" height="156"/>
+</g>
+
+<!-- cadre alt : repli sur l'enseigne -->
+<rect x="396" y="258" width="214" height="42" fill="none" stroke="#1e6e41"/>
+<path d="M396,258 L426,258 L426,268 L419,275 L396,275 z" fill="#dcefd5" stroke="#1e6e41"/>
+<text x="400" y="270" font-weight="700" fill="#0c3d26">alt</text>
+<text x="432" y="270" fill="#51675a">[moins de 3 témoins]</text>
+
+<g stroke="#0c3d26" stroke-width="1">
+  <line x1="50" y1="70" x2="161" y2="70" marker-end="url(#appel2)"/>
+  <line x1="169" y1="94" x2="291" y2="94" marker-end="url(#appel2)"/>
+  <line x1="299" y1="116" x2="430" y2="116" marker-end="url(#appel2)"/>
+  <line x1="430" y1="134" x2="299" y2="134" stroke-dasharray="4 3" marker-end="url(#retour2)"/>
+  <line x1="299" y1="168" x2="551" y2="168" marker-end="url(#appel2)"/>
+  <path d="M559,184 L590,184 L590,194 L561,194" fill="none" marker-end="url(#appel2)"/>
+  <line x1="559" y1="214" x2="663" y2="214" marker-end="url(#appel2)"/>
+  <line x1="663" y1="230" x2="559" y2="230" stroke-dasharray="4 3" marker-end="url(#retour2)"/>
+  <path d="M559,240 L590,240 L590,248 L561,248" fill="none" marker-end="url(#appel2)"/>
+  <path d="M559,280 L590,280 L590,288 L561,288" fill="none" marker-end="url(#appel2)"/>
+  <line x1="551" y1="318" x2="299" y2="318" stroke-dasharray="4 3" marker-end="url(#retour2)"/>
+  <line x1="161" y1="336" x2="50" y2="336" stroke-dasharray="4 3" marker-end="url(#retour2)"/>
+</g>
+
+<g text-anchor="middle">
+  <text x="106" y="65">GET …/prix-de-reference</text>
+  <text x="230" y="89">consulter(produit, magasin)</text>
+  <text x="364" y="111">relevés des 180 derniers jours</text>
+  <text x="364" y="129" fill="#51675a">du magasin et de l'enseigne</text>
+  <text x="425" y="163">calculer(duMagasin, deLEnseigne, maintenant)</text>
+  <text x="609" y="209">de(relevés pondérés)</text>
+  <text x="609" y="226" fill="#51675a">médiane</text>
+  <text x="425" y="313" fill="#51675a">PrixDeReference (prix, confiance, relevés écartés)</text>
+  <text x="106" y="331" fill="#51675a">200 OK, ou 404</text>
+</g>
+<g font-size="7.5" fill="#51675a" text-anchor="end">
+  <text x="545" y="187">nettoyer, puis pondérer :</text>
+  <text x="545" y="197">preuve × 2^(−âge / 30)</text>
+  <text x="545" y="241">MAD, score z &gt; 3,5 : écarté ;</text>
+  <text x="545" y="251">confiance (Kish)</text>
+  <text x="545" y="292">repli sur l'enseigne, confiance ÷ 2</text>
+</g>
+</svg>

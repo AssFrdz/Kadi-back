@@ -16,9 +16,9 @@ API REST de Kadi. Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi
 
 | Version | Feature | Responsable | Algorithmes | Fiche |
 |---|---|---|---|---|
-| v0.1.0 | Construire ma liste | Assia | normalisation, trigrammes `pg_trgm`, similarité de Dice | [F1](doc/features/v0.1.0-F1-construire-ma-liste.md) |
-| v0.1.0 | Prix fiable | Adam | médiane pondérée par sélection rapide, MAD et score z robuste, taille effective de Kish | [F2](doc/features/v0.1.0-F2-prix-fiable.md) |
-| prévue en v0.1.0, non livrée | Où acheter ce produit | Amal | front de Pareto, algorithme de Kung | à venir |
+| v0.1.0 | Construction et gestion d'une liste et d'un catalogue de produits | Assia | normalisation, trigrammes `pg_trgm`, similarité de Dice | [F1](doc/features/v0.1.0-F1-construire-ma-liste.md) |
+| v0.1.0 | Algorithme de recherche fiable de prix | Adam | médiane pondérée par sélection rapide, MAD et score z robuste, taille effective de Kish | [F2](doc/features/v0.1.0-F2-prix-fiable.md) |
+| reportée en v0.2.0 | Où acheter ce produit | Amal | front de Pareto, distance à vol d'oiseau | à venir |
 
 | Couche | Technologie |
 |---|---|
