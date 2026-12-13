@@ -20,7 +20,7 @@ API REST de Kadi. Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi
 | v0.1.0 | Algorithme de recherche fiable de prix | Adam | médiane pondérée par sélection rapide, MAD et score z robuste, taille effective de Kish | [F2](doc/features/v0.1.0-F2-prix-fiable.md) |
 | v0.2.0 | Où acheter ce produit | Adam (reprise d'Amal) | front de Pareto par tri puis balayage, distance à vol d'oiseau | F3 (issue #11) |
 
-Amal a quitté le projet en cours de route : nous nous sommes repartagé les features en cours de route. Adam reprend F3 à la place de F5, reportée ; F6 et F9 ne sont pas attribuées pour l'instant. Le dossier garde les features d'Amal au plan, en grisé, par traçabilité.
+Amal a quitté le projet : nous nous sommes repartagé les features en cours de route. Adam reprend F3 à la place de F5, reportée ; F6 et F9 ne sont pas attribuées pour l'instant. Le dossier garde les features d'Amal au plan, en grisé, par traçabilité.
 
 | Couche | Technologie |
 |---|---|
