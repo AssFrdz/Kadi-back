@@ -16,11 +16,13 @@ Nous sommes trois apprentis en première année de master MIAGE, et le travail e
 
 | Membre | Compte GitHub | Email des commits | Fil rouge |
 |---|---|---|---|
-| Amal BENATALLAH | [@Amalbenatallah](https://github.com/Amalbenatallah) | 42005281@parisnanterre.fr | L'optimisation de la décision d'achat |
+| [Amal BENATALLAH]{.retiree} | [@Amalbenatallah]{.retiree} | [42005281@parisnanterre.fr]{.retiree} | [L'optimisation de la décision d'achat, a quitté le projet]{.retiree} |
 | Adam BENDJEBBAR | [@AdamBendjebbar](https://github.com/AdamBendjebbar) | 43006224@parisnanterre.fr | Le juste prix |
 | Assia FERRADJ | [@AssFrdz](https://github.com/AssFrdz) | 45008425@parisnanterre.fr | La donnée d'achat et son histoire |
 
 Chacun a vérifié que son email Git est bien associé à son compte GitHub, pour que ses commits lui soient attribués.
+
+**Une équipe passée à deux.** Amal a quitté le projet en cours de route. Nous nous sommes donc repartagé les features en cours de route (voir le [plan des features](#plan-features)). Par souci de traçabilité, ses features restent au plan, en grisé.
 
 **Nos dépôts.** Le dépôt principal contient le serveur et ce dossier, dans `/doc`.  
 Dépôt principal : <https://github.com/AssFrdz/Kadi-back>  
@@ -94,11 +96,13 @@ Une feature touche la base de données, le back, l'API REST et le front. Elle es
 
 | Version | Amal BENATALLAH | Adam BENDJEBBAR | Assia FERRADJ |
 |---|---|---|---|
-| **v0.1.0** 24/11 | **F3 · Où acheter ce produit**<br>non livrée, reportée en v0.2.0 | **F2 · Algorithme de recherche fiable de prix**<br>médiane pondérée par sélection rapide, écart absolu médian et score z robuste, confiance par taille effective de Kish | **F1 · Construction et gestion d'une liste et d'un catalogue de produits**<br>normalisation des libellés, présélection par trigrammes (`pg_trgm`), similarité de Dice, seuil de décision mesuré |
-| **v0.2.0** 08/12 | **F3 · Où acheter ce produit**<br>front de Pareto sur le prix, la distance à vol d'oiseau et la confiance ; tri puis balayage en O(n log n), comparé à la force brute sur toutes les paires<br>**F6 · Optimiser ma liste**<br>au plus deux magasins, toutes les combinaisons essayées en O(m²·n), trajet estimé à vol d'oiseau | **F5 · Vérification des promotions**<br>plus bas prix des 30 derniers jours par parcours direct de la fenêtre, prix unitaire effectif selon le type de promotion | **F4 · Import de tickets**<br>lecture des lignes par machine à états, affectation des libellés aux produits par l'algorithme hongrois en O(n³), comparée à l'essai de toutes les affectations sur de petits tickets, contrôle par le total, import sans doublon<br>**F1 · plusieurs listes par utilisateur** |
-| **v1.0.0** 19/01 | **F9 · Alternatives**<br>contraintes dures, sac à dos à choix multiples par programmation dynamique | **F8 · Alertes prix**<br>médiane glissante, détection d'une baisse durable par CUSUM | **F7 · Mon inflation**<br>indices de Laspeyres, Paasche et Fisher chaînés, repli sur les indices Insee par rayon |
+| **v0.1.0** 24/11 | [**F3 · Où acheter ce produit**<br>non livrée, reportée en v0.2.0]{.retiree} | **F2 · Algorithme de recherche fiable de prix**<br>médiane pondérée par sélection rapide, écart absolu médian et score z robuste, confiance par taille effective de Kish | **F1 · Construction et gestion d'une liste et d'un catalogue de produits**<br>normalisation des libellés, présélection par trigrammes (`pg_trgm`), similarité de Dice, seuil de décision mesuré |
+| **v0.2.0** 08/12 | [**F3 · Où acheter ce produit**<br>reprise par Adam]{.retiree}<br>[**F6 · Optimiser ma liste**<br>au plus deux magasins, toutes les combinaisons essayées en O(m²·n), trajet estimé à vol d'oiseau]{.retiree} | **F3 · Où acheter ce produit** (reprise d'Amal)<br>front de Pareto sur le prix, la distance à vol d'oiseau et la confiance du prix ; tri puis balayage en O(n log n), comparé à la force brute sur toutes les paires ; magasin témoin pour chaque offre écartée<br>[**F5 · Vérification des promotions**<br>reportée, Adam reprend F3]{.retiree} | **F4 · Import de tickets**<br>lecture des lignes par machine à états, affectation des libellés aux produits par l'algorithme hongrois en O(n³), comparée à l'essai de toutes les affectations sur de petits tickets, contrôle par le total, import sans doublon<br>**F1 · plusieurs listes par utilisateur** |
+| **v1.0.0** 19/01 | [**F9 · Alternatives**<br>contraintes dures, sac à dos à choix multiples par programmation dynamique]{.retiree} | **F8 · Alertes prix**<br>médiane glissante, détection d'une baisse durable par CUSUM | **F7 · Mon inflation**<br>indices de Laspeyres, Paasche et Fisher chaînés, repli sur les indices Insee par rayon |
 
-**Ce qui a changé pour F3 et F6.** Au lancement, F6 devait calculer l'ordre de visite des magasins avec l'algorithme de Held–Karp. Amal n'a pas pu implémenter le calcul du chemin vers les magasins : il demandait les positions des magasins et un service d'itinéraire que nous n'avons pas. Nous avons donc simplifié. F3 utilise la distance à vol d'oiseau entre deux positions (formule de haversine) ; les positions des magasins sont ajoutées par sa migration. F6 se limite à un ou deux magasins. Avec deux magasins, il n'y a qu'un seul tour possible (domicile, A, B, domicile), donc plus aucun ordre de visite à chercher : la force brute suffit. Held–Karp reste une piste si l'on autorise trois magasins ou plus.
+**Une répartition revue en cours de route.** Amal a quitté le projet en cours de route. Nous nous sommes repartagé ses features : Adam reprend F3 en v0.2.0, à la place de F5, qui est reportée. F6 et F9 ne sont pas attribuées pour l'instant. Les features d'Amal restent au plan, en grisé, pour garder la trace de la répartition de départ.
+
+**Ce qui a changé pour F3 et F6.** Au lancement, F6 devait calculer l'ordre de visite des magasins avec l'algorithme de Held–Karp. Amal n'a pas pu implémenter le calcul du chemin vers les magasins : il demandait les positions des magasins et un service d'itinéraire que nous n'avons pas. Nous avons donc simplifié. F3 utilise la distance à vol d'oiseau entre deux positions (formule de haversine), arrondie aux 100 m ; les positions des magasins sont ajoutées par sa migration `V6__positions_magasins.sql`. Un écart de moins d'un centime ou de moins de 100 m ne suffit pas à écarter un magasin. Le front est calculé par un tri puis un balayage qui retient le meilleur prix pour chaque niveau de confiance (faible, moyenne, élevée), en O(n log n) ; la comparaison de toutes les paires, en O(n²), sert d'oracle dans les tests. F6 se limite à un ou deux magasins. Avec deux magasins, il n'y a qu'un seul tour possible (domicile, A, B, domicile), donc plus aucun ordre de visite à chercher : la force brute suffit. Held–Karp reste une piste si l'on autorise trois magasins ou plus.
 
 L'application s'organise autour de deux écrans : la liste de courses (F1), d'où partent F4, F6 et F9, et la fiche produit, qui affiche F2, F3, F5 et F8.
 
@@ -182,12 +186,12 @@ Les chemins de l'API sont relatifs à `/api/v1` ; le prix de référence se lit 
 
 Release : [v0.1.0](https://github.com/AssFrdz/Kadi-back/releases/tag/v0.1.0), avec le jar exécutable, ce dossier et le code source, construits par l'intégration continue à partir du tag. Le back compte 236 tests, tous verts (détail en [section tests](#tests-v010)). Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi-front). Les fiches complètes sont dans `doc/features/`.
 
-**F3 n'est pas livrée en v0.1.0.** Elle passe en v0.2.0, recadrée (voir le [plan des features](#plan-features)). Sa fiche est rédigée (issue #11).
+**F3 n'est pas livrée en v0.1.0.** Elle passe en v0.2.0, recadrée et reprise par Adam après le départ d'Amal (voir le [plan des features](#plan-features)). Sa fiche est rédigée (issue #11).
 
 **Ce qui a changé depuis le lancement.**
 
 - **Utilisateur simulé, sans connexion.** L'enseignant nous a indiqué que l'authentification n'était pas le cœur du sujet. Nous avons retiré un premier socle d'inscription par email. Il est remplacé par trois profils existants (Karim, Sophie et Admin Kadi), choisis dans une liste déroulante du front et transmis à l'API par l'en-tête `X-Utilisateur-Id`. Ce temps a servi aux algorithmes.
-- **Une seule migration par feature.** Les migrations intermédiaires de F1, jamais poussées, ont été fusionnées dans `V4__comptes_utilisateur.sql`. F2 tient dans `V2__prix_fiable.sql`. `V3` reste réservée à F3.
+- **Une seule migration par feature.** Les migrations intermédiaires de F1, jamais poussées, ont été fusionnées dans `V4__comptes_utilisateur.sql`. F2 tient dans `V2__prix_fiable.sql`. `V3` n'est finalement pas utilisée : F3 prend `V6`, après `V5` pour F4.
 - **F2 réutilise F1.** La recherche de produits de l'écran « Ajouter un prix » est celle de F1 (`GET /api/v1/produits`), appelée par son port d'entrée, sans dupliquer le catalogue.
 - **Données réelles.** Le catalogue de démonstration utilise de vraies fiches Open Food Facts. Les réglages de F2 ont été recalibrés sur les 205 432 relevés français d'Open Prices.
 
@@ -285,7 +289,7 @@ Le total de F2 (74) est plus grand que la somme des lignes (61), car un test par
 |---|---|---|---|
 | dossier v0.1.2 | 20 octobre 2026 | documentation | Dossier de lancement (rendu R1), sans code applicatif. |
 | v0.1.0 | 1er décembre 2026 | features | F1 (Assia) et F2 (Adam) livrées ; F3 (Amal) reportée. Page de projet GitHub Pages et release automatique à chaque tag. Voir la [livraison v0.1.0](#livraison-v010). |
-| v0.1.1 | 8 décembre 2026 | documentation | Corrections après la revue de v0.1.0 : nouveaux intitulés de F1 et F2, plusieurs listes par utilisateur prévues, F3 et F6 recadrées, force brute assumée quand elle suffit, algorithmes expliqués avec un exemple, diagrammes UML, section tests, Definition of Done reprise dans le modèle de pull request. |
+| v0.1.1 | 8 décembre 2026 | documentation | Corrections après la revue de v0.1.0 : nouveaux intitulés de F1 et F2, plusieurs listes par utilisateur prévues, F3 et F6 recadrées, features repartagées après le départ d'Amal (les siennes restent en grisé), force brute assumée quand elle suffit, algorithmes expliqués avec un exemple, diagrammes UML, section tests, Definition of Done reprise dans le modèle de pull request. |
 
 Une **feature** ou une version **mineure fonctionnelle** (amélioration, optimisation, refactoring) a sa propre section dans ce dossier ; une version **très mineure** (documentation, outillage) n'apparaît qu'ici. Les notes de chaque version sont aussi dans `doc/releases/`.
 

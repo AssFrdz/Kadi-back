@@ -42,6 +42,9 @@
 html { background: white; }
 table, pre { overflow: visible !important; }
 
+/* features d'un membre qui a quitté le projet : gardées au plan par traçabilité, en grisé */
+.retiree, .retiree strong, .retiree a { color: #a3aba6; }
+
 html {
   font-family: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 8.6pt;

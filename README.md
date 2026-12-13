@@ -18,7 +18,9 @@ API REST de Kadi. Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi
 |---|---|---|---|---|
 | v0.1.0 | Construction et gestion d'une liste et d'un catalogue de produits | Assia | normalisation, trigrammes `pg_trgm`, similarité de Dice | [F1](doc/features/v0.1.0-F1-construire-ma-liste.md) |
 | v0.1.0 | Algorithme de recherche fiable de prix | Adam | médiane pondérée par sélection rapide, MAD et score z robuste, taille effective de Kish | [F2](doc/features/v0.1.0-F2-prix-fiable.md) |
-| reportée en v0.2.0 | Où acheter ce produit | Amal | front de Pareto, distance à vol d'oiseau | à venir |
+| v0.2.0 | Où acheter ce produit | Adam (reprise d'Amal) | front de Pareto par tri puis balayage, distance à vol d'oiseau | F3 (issue #11) |
+
+Amal a quitté le projet en cours de route : nous nous sommes repartagé les features en cours de route. Adam reprend F3 à la place de F5, reportée ; F6 et F9 ne sont pas attribuées pour l'instant. Le dossier garde les features d'Amal au plan, en grisé, par traçabilité.
 
 | Couche | Technologie |
 |---|---|
@@ -80,13 +82,15 @@ Un module par domaine fonctionnel, un responsable par module. Chacun reste dans 
 
 | Module | Responsable | v0.1.0 | v0.2.0 |
 |---|---|---|---|
-| `catalogue` | Amal | Catalogue et rapprochement | Historique et réduflation |
-| `prix` | Adam | Relevés de prix et prix unitaire | Vérification des promotions |
+| `catalogue` | ~~Amal~~ (a quitté le projet) | Catalogue et rapprochement | Historique et réduflation |
+| `prix` | Adam | Relevés de prix et prix unitaire | ~~Vérification des promotions~~ reportée ; Adam reprend F3 (module `comparaison`) |
 | `comparaison` | Assia | Comparateur | Panier optimisé |
 
 Les features de v1.0.0 (inflation personnelle, budget, alternatives) décideront si elles rejoignent un module existant ou en créent un.
 
 **Migrations réservées pour v0.1.0**, afin d'éviter que deux branches prennent le même numéro : `V4` Assia. Adam a pris `V2` pour F2 ; `V3` reste à Amal.
+
+**Migrations réservées pour v0.2.0** : `V5` Assia (F4), `V6__positions_magasins.sql` Adam (F3, reprise d'Amal). `V3` n'est pas utilisée.
 
 La migration `V4__comptes_utilisateur.sql` regroupe tout le schéma de F1 : comptes (utilisateurs simulés) et jetons, catalogue (marque, format, catégorie, provenance Open Food Facts, type `PRECIS` ou `GENERIQUE` et nature `SOLIDE`, `LIQUIDE` ou `UNITAIRE` des besoins génériques) et liste personnelle (`besoin_personnalise`, `liste_courses`, `ligne_liste`). Elle remplace l'ancienne V4 et la V5 temporaire, qui n'avaient jamais été poussées. **Une base locale qui avait appliqué ces anciennes versions doit être sauvegardée puis recréée** (voir « Recréer sa base locale » ci-dessous) : Flyway refuserait sinon de démarrer (checksum V4 différent, V5 inconnue). Elle crée aussi la colonne `nom_affiche` et les trois profils simulés ; les colonnes d'authentification (mot de passe, email vérifié, jetons) ne servent plus depuis le passage à l'utilisateur simulé.
 
