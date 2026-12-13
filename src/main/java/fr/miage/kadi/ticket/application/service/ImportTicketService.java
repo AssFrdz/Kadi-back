@@ -42,6 +42,9 @@ public class ImportTicketService implements ImporterTicket {
     /** Nombre de candidats présélectionnés par article (fiche F4, section 4). */
     static final int CANDIDATS_PAR_ARTICLE = 10;
 
+    /** Magasin pris dans l'empreinte d'un ticket dont le magasin n'est pas dans la base (les identifiants commencent à 1). */
+    static final long MAGASIN_INCONNU = 0;
+
     private final LecteurOcr ocr;
     private final Magasins magasins;
     private final CatalogueProduits catalogue;
@@ -92,47 +95,48 @@ public class ImportTicketService implements ImporterTicket {
         ResultatCorrection correction = correcteur.corriger(lu);
         TicketLu ticket = correction.ticket();
 
-        // 4. Magasin : celui choisi par l'utilisateur, sinon celui reconnu dans l'en-tête
-        MagasinTicket magasin = magasinDu(demande, ticket);
+        // 4. Magasin : celui choisi par l'utilisateur, sinon celui reconnu dans l'en-tête, sinon aucun
+        Optional<MagasinTicket> magasin = magasinDu(demande, ticket);
+        Optional<Long> enseigne = magasin.map(MagasinTicket::enseigneId);
 
         // 5. Doublon : même empreinte pour le même utilisateur
         LocalDateTime acheteLe = ticket.acheteLe()
                 .orElseGet(() -> LocalDateTime.now(horloge).truncatedTo(ChronoUnit.MINUTES));
         Montant total = ticket.totalImprime().orElseGet(() -> sommeDesMontantsLus(ticket));
-        EmpreinteTicket empreinte = EmpreinteTicket.de(magasin.magasinId(), acheteLe, total, ticket.numeroTicket().orElse(""));
+        EmpreinteTicket empreinte = EmpreinteTicket.de(
+                magasin.map(MagasinTicket::magasinId).orElse(MAGASIN_INCONNU), acheteLe, total, ticket.numeroTicket().orElse(""));
         if (tickets.existe(demande.compteId(), empreinte)) {
             throw new TicketDejaImporteException("Ce ticket a déjà été importé");
         }
 
         // 6. Rapprochement de chaque article
-        List<Rapprochement> rapprochements = rapprocher(ticket.articles(), magasin.enseigneId());
+        List<Rapprochement> rapprochements = rapprocher(ticket.articles(), enseigne);
 
         // 7. Enregistrement du ticket et de ses lignes
         long ticketId = tickets.enregistrer(new TicketAEnregistrer(
                 demande.compteId(), magasin, acheteLe, total, empreinte,
                 demande.reutiliserPrix(), demande.reutiliserCatalogue(), rapprochements));
 
-        // 8. Réutilisations acceptées par l'utilisateur, et seulement celles-là
-        if (demande.reutiliserPrix()) {
-            publierLesPrix(ticketId, rapprochements, magasin, acheteLe, demande.compteId());
+        // 8. Réutilisations acceptées par l'utilisateur, et seulement celles-là ; sans magasin, un prix ne sert à rien
+        boolean prixPartages = demande.reutiliserPrix() && magasin.isPresent();
+        if (prixPartages) {
+            publierLesPrix(ticketId, rapprochements, magasin.get(), acheteLe, demande.compteId());
         }
         if (demande.reutiliserCatalogue()) {
-            proposerLesInconnus(ticketId, rapprochements, magasin);
+            proposerLesInconnus(ticketId, rapprochements, enseigne);
         }
 
-        return new ResultatImport(ticketId, ticket, correction, rapprochements);
+        return new ResultatImport(ticketId, magasin, prixPartages, ticket, correction, rapprochements);
     }
 
-    private MagasinTicket magasinDu(DemandeImport demande, TicketLu ticket) {
+    /** Un magasin choisi mais inexistant est une erreur ; un magasin non reconnu dans l'en-tête ne l'est pas. */
+    private Optional<MagasinTicket> magasinDu(DemandeImport demande, TicketLu ticket) {
         if (demande.magasinId().isPresent()) {
             long id = demande.magasinId().get();
-            return magasins.parId(id)
-                    .orElseThrow(() -> new MagasinIntrouvableException("Le magasin " + id + " n'existe pas"));
+            return Optional.of(magasins.parId(id)
+                    .orElseThrow(() -> new MagasinIntrouvableException("Le magasin " + id + " n'existe pas")));
         }
-        return ticket.nomMagasin()
-                .flatMap(magasins::trouver)
-                .orElseThrow(() -> new MagasinIntrouvableException(
-                        "Le magasin du ticket n'a pas été reconnu : choisissez-le dans la liste"));
+        return ticket.nomMagasin().flatMap(magasins::trouver);
     }
 
     private static Montant sommeDesMontantsLus(TicketLu ticket) {
@@ -145,21 +149,22 @@ public class ImportTicketService implements ImporterTicket {
      * Un même libellé (article scanné deux fois) n'est rapproché qu'une fois : les lignes identiques
      * reçoivent la même décision, chacune garde sa ligne dans le ticket.
      */
-    private List<Rapprochement> rapprocher(List<ArticleTicket> articles, long enseigneId) {
-        Map<String, String> marques = catalogue.marquesConnues(enseigneId);
+    private List<Rapprochement> rapprocher(List<ArticleTicket> articles, Optional<Long> enseigne) {
+        Map<String, String> marques = catalogue.marquesConnues(enseigne);
         Map<String, Rapprochement> dejaRapproches = new HashMap<>();
         List<Rapprochement> resultat = new ArrayList<>();
         for (ArticleTicket article : articles) {
             Rapprochement decision = dejaRapproches.computeIfAbsent(article.libelleBrut(),
-                    libelle -> rapprocherUnArticle(article, enseigneId, marques));
+                    libelle -> rapprocherUnArticle(article, enseigne, marques));
             resultat.add(new Rapprochement(article, decision.produit(), decision.score(), decision.etat()));
         }
         return resultat;
     }
 
-    private Rapprochement rapprocherUnArticle(ArticleTicket article, long enseigneId, Map<String, String> marques) {
+    /** Les libellés validés sont propres à une enseigne : sans magasin, seul le score décide. */
+    private Rapprochement rapprocherUnArticle(ArticleTicket article, Optional<Long> enseigne, Map<String, String> marques) {
         LibelleAnalyse analyse = normaliseur.analyser(article.libelleBrut(), marques);
-        return correspondances.produitPour(enseigneId, analyse.normalise())
+        return enseigne.flatMap(id -> correspondances.produitPour(id, analyse.normalise()))
                 .map(produit -> new Rapprochement(article, Optional.of(produit), 1.0, EtatRapprochement.RAPPROCHEE_AUTO))
                 .orElseGet(() -> rapprochement.rapprocher(
                         article, analyse, catalogue.candidats(analyse.normalise(), CANDIDATS_PAR_ARTICLE)));
@@ -195,12 +200,12 @@ public class ImportTicketService implements ImporterTicket {
         return Optional.empty();
     }
 
-    private void proposerLesInconnus(long ticketId, List<Rapprochement> rapprochements, MagasinTicket magasin) {
+    private void proposerLesInconnus(long ticketId, List<Rapprochement> rapprochements, Optional<Long> enseigne) {
         List<String> dejaProposes = new ArrayList<>();
         for (Rapprochement ligne : rapprochements) {
             String libelle = ligne.article().libelleBrut();
             if (ligne.etat() == EtatRapprochement.INCONNUE && !dejaProposes.contains(libelle)) {
-                propositions.proposer(ticketId, ligne.article().rang(), libelle, magasin.enseigneId());
+                propositions.proposer(ticketId, ligne.article().rang(), libelle, enseigne);
                 dejaProposes.add(libelle);
             }
         }

@@ -1,6 +1,7 @@
 package fr.miage.kadi.ticket.adapter.in.web;
 
 import fr.miage.kadi.ticket.application.port.in.ResultatImport;
+import fr.miage.kadi.ticket.application.port.out.MagasinTicket;
 import fr.miage.kadi.ticket.domain.model.ArticleTicket;
 import fr.miage.kadi.ticket.domain.model.Correction;
 import fr.miage.kadi.ticket.domain.model.Montant;
@@ -14,9 +15,16 @@ import java.util.List;
 /**
  * Ce que l'écran d'import affiche : les lignes avec leur état et leur score, le total lu et le total calculé,
  * la correction proposée ou les lignes suspectes. Une valeur absente vaut {@code null}.
+ *
+ * @param magasin      magasin du ticket, {@code null} s'il n'est pas dans la base
+ * @param prixPartages vrai si les prix ont été envoyés aux prix fiables (case cochée et magasin connu)
+ * @param message      explication à afficher quand le ticket est importé sans magasin
  */
 record TicketImporteReponse(
         long id,
+        MagasinReponse magasin,
+        boolean prixPartages,
+        String message,
         String nomMagasinLu,
         LocalDateTime acheteLe,
         String numeroTicket,
@@ -27,6 +35,17 @@ record TicketImporteReponse(
         List<Integer> rangsSuspects,
         List<String> lignesNonReconnues,
         List<LigneReponse> lignes) {
+
+    /** Sans magasin, le ticket est gardé, mais ses prix ne peuvent servir à personne. */
+    static final String SANS_MAGASIN = "Magasin non reconnu : le ticket est enregistré, mais ses prix ne sont pas "
+            + "partagés. Réimportez-le en choisissant le magasin (magasinId) s'il est dans la liste.";
+
+    record MagasinReponse(long id, String nom) {
+
+        static MagasinReponse de(MagasinTicket magasin) {
+            return new MagasinReponse(magasin.magasinId(), magasin.nom());
+        }
+    }
 
     record CorrectionReponse(int rang, String lu, BigDecimal corrige) {
 
@@ -73,6 +92,9 @@ record TicketImporteReponse(
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new TicketImporteReponse(
                 resultat.ticketId(),
+                resultat.magasin().map(MagasinReponse::de).orElse(null),
+                resultat.prixPartages(),
+                resultat.magasin().isEmpty() ? SANS_MAGASIN : null,
                 ticket.nomMagasin().orElse(null),
                 ticket.acheteLe().orElse(null),
                 ticket.numeroTicket().orElse(null),

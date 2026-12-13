@@ -1,5 +1,6 @@
 package fr.miage.kadi.ticket.adapter.out.persistence;
 
+import fr.miage.kadi.ticket.application.port.out.MagasinTicket;
 import fr.miage.kadi.ticket.application.port.out.TicketAEnregistrer;
 import fr.miage.kadi.ticket.application.port.out.Tickets;
 import fr.miage.kadi.ticket.domain.algo.Normaliseur;
@@ -42,7 +43,7 @@ class TicketsJdbcAdapter implements Tickets {
                         RETURNING id
                         """,
                 Long.class,
-                ticket.compteId(), ticket.magasin().magasinId(), Timestamp.valueOf(ticket.acheteLe()),
+                ticket.compteId(), ticket.magasin().map(MagasinTicket::magasinId).orElse(null), Timestamp.valueOf(ticket.acheteLe()),
                 ticket.total().valeur(), ticket.empreinte().valeur(),
                 ticket.reutiliserPrix(), ticket.reutiliserCatalogue());
 

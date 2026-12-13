@@ -1,8 +1,8 @@
 package fr.miage.kadi.ticket.application.exception;
 
 /**
- * Levée quand le magasin du ticket n'a pas été reconnu dans l'en-tête et que l'utilisateur n'en a pas choisi,
- * ou que le magasin choisi n'existe pas : l'API répond 422 et l'utilisateur choisit le magasin dans la liste.
+ * Levée quand le magasin choisi par l'utilisateur n'existe pas : l'API répond 422.
+ * Un magasin simplement non reconnu dans l'en-tête n'est pas une erreur : le ticket est importé sans magasin.
  */
 public class MagasinIntrouvableException extends RuntimeException {
 

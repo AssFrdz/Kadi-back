@@ -6,6 +6,7 @@ import fr.miage.kadi.ticket.domain.model.ProduitCandidat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -49,17 +50,17 @@ class CatalogueProduitsJdbcAdapter implements CatalogueProduits {
     }
 
     @Override
-    public Map<String, String> marquesConnues(long enseigneId) {
+    public Map<String, String> marquesConnues(Optional<Long> enseigneId) {
         Map<String, String> marques = new HashMap<>();
         jdbc.queryForList(MARQUES_CATALOGUE_SQL, String.class).stream()
                 .map(normaliseur::normaliser)
                 .filter(marque -> !marque.isBlank())
                 .forEach(marque -> marques.put(marque, marque));
         // les abréviations de l'enseigne passent devant : « coca » désigne « coca cola » chez cette enseigne
-        jdbc.query(ABREVIATIONS_SQL, resultat -> {
+        enseigneId.ifPresent(enseigne -> jdbc.query(ABREVIATIONS_SQL, resultat -> {
             marques.put(normaliseur.normaliser(resultat.getString("abreviation")),
                     normaliseur.normaliser(resultat.getString("marque")));
-        }, enseigneId);
+        }, enseigne));
         return marques;
     }
 }

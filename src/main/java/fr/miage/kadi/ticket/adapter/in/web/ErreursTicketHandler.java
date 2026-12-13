@@ -2,6 +2,8 @@ package fr.miage.kadi.ticket.adapter.in.web;
 
 import fr.miage.kadi.ticket.application.exception.FormatNonPrisEnChargeException;
 import fr.miage.kadi.ticket.application.exception.MagasinIntrouvableException;
+import fr.miage.kadi.ticket.application.exception.OcrIndisponibleException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import fr.miage.kadi.ticket.domain.exception.DonneeTicketInvalideException;
 import fr.miage.kadi.ticket.domain.exception.TicketDejaImporteException;
 import fr.miage.kadi.ticket.domain.exception.TicketIllisibleException;
@@ -31,6 +33,17 @@ class ErreursTicketHandler {
         return probleme(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Format non pris en charge", exception.getMessage());
     }
 
+    @ExceptionHandler(OcrIndisponibleException.class)
+    ProblemDetail ocrIndisponible(OcrIndisponibleException exception) {
+        return probleme(HttpStatus.SERVICE_UNAVAILABLE, "Lecture des photos indisponible", exception.getMessage());
+    }
+
+    /** Photo plus lourde que spring.servlet.multipart.max-file-size. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail tropLourd(MaxUploadSizeExceededException exception) {
+        return probleme(HttpStatus.CONTENT_TOO_LARGE, "Fichier trop lourd", "La photo dépasse 10 Mo : réduisez sa taille");
+    }
+
     @ExceptionHandler({TicketIllisibleException.class, DonneeTicketInvalideException.class})
     ProblemDetail illisible(RuntimeException exception) {
         return probleme(HttpStatus.UNPROCESSABLE_CONTENT, "Ticket illisible", exception.getMessage());
@@ -38,7 +51,7 @@ class ErreursTicketHandler {
 
     @ExceptionHandler(MagasinIntrouvableException.class)
     ProblemDetail magasinIntrouvable(MagasinIntrouvableException exception) {
-        return probleme(HttpStatus.UNPROCESSABLE_CONTENT, "Magasin non reconnu", exception.getMessage());
+        return probleme(HttpStatus.UNPROCESSABLE_CONTENT, "Magasin introuvable", exception.getMessage());
     }
 
     private static ProblemDetail probleme(HttpStatus statut, String titre, String detail) {

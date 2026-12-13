@@ -71,6 +71,8 @@ class ImportTicketApiIT {
         importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "true", "true")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nomMagasinLu").value("SUPER KADI TEST"))
+                .andExpect(jsonPath("$.magasin.id").value(magasin))
+                .andExpect(jsonPath("$.prixPartages").value(true))
                 .andExpect(jsonPath("$.totalImprime").value(2.95))
                 .andExpect(jsonPath("$.coherent").value(true))
                 .andExpect(jsonPath("$.lignes.length()").value(2))
@@ -111,7 +113,7 @@ class ImportTicketApiIT {
     }
 
     @Test
-    void une_photo_est_refusee_en_415_tant_que_l_ocr_n_est_pas_branche() throws Exception {
+    void un_fichier_qui_n_est_pas_une_image_lisible_est_refuse_en_415() throws Exception {
         importer(TICKET, MediaType.IMAGE_PNG_VALUE, "false", "false")
                 .andExpect(status().isUnsupportedMediaType())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
@@ -125,16 +127,46 @@ class ImportTicketApiIT {
     }
 
     @Test
-    void un_magasin_non_reconnu_demande_a_l_utilisateur_de_le_choisir() throws Exception {
-        importer(TICKET.replace("SUPER KADI TEST", "ZZZ QWX"), MediaType.TEXT_PLAIN_VALUE, "false", "false")
-                .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.title").value("Magasin non reconnu"));
+    void un_magasin_absent_de_la_base_n_empeche_pas_l_import_mais_aucun_prix_n_est_partage() throws Exception {
+        importer(TICKET.replace("SUPER KADI TEST", "ZZZ QWX"), MediaType.TEXT_PLAIN_VALUE, "true", "true")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.magasin").doesNotExist())
+                .andExpect(jsonPath("$.prixPartages").value(false))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.lignes.length()").value(2));
 
+        assertThat(compter("SELECT count(*) FROM ticket WHERE compte_id = ? AND magasin_id IS NULL", karim)).isEqualTo(1);
+        assertThat(compter("SELECT count(*) FROM releve_de_prix WHERE produit_id = ?", farine)).isZero();
+        // la proposition de l'article inconnu est gardée, sans enseigne
+        assertThat(compter("SELECT count(*) FROM proposition_produit p JOIN ticket t ON t.id = p.ticket_id "
+                + "WHERE t.compte_id = ? AND p.libelle_brut = 'ARTICLE MYSTERE' AND p.enseigne_id IS NULL", karim)).isEqualTo(1);
+    }
+
+    @Test
+    void sans_magasin_le_meme_ticket_importe_deux_fois_est_refuse() throws Exception {
+        String inconnu = TICKET.replace("SUPER KADI TEST", "ZZZ QWX");
+        importer(inconnu, MediaType.TEXT_PLAIN_VALUE, "false", "false").andExpect(status().isCreated());
+
+        importer(inconnu, MediaType.TEXT_PLAIN_VALUE, "false", "false").andExpect(status().isConflict());
+    }
+
+    @Test
+    void le_magasin_choisi_par_l_utilisateur_remplace_celui_de_l_en_tete() throws Exception {
         mockMvc.perform(multipart("/api/v1/tickets")
                         .file(fichier(TICKET.replace("SUPER KADI TEST", "ZZZ QWX"), MediaType.TEXT_PLAIN_VALUE))
                         .param("magasinId", String.valueOf(magasin))
+                        .param("reutiliserPrix", "true")
                         .with(en(karim)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.magasin.id").value(magasin))
+                .andExpect(jsonPath("$.prixPartages").value(true));
+
+        mockMvc.perform(multipart("/api/v1/tickets")
+                        .file(fichier(TICKET, MediaType.TEXT_PLAIN_VALUE))
+                        .param("magasinId", "999999999")
+                        .with(en(karim)))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.title").value("Magasin introuvable"));
     }
 
     private ResultActions importer(String texte, String typeMime, String reutiliserPrix, String reutiliserCatalogue)
