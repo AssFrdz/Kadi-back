@@ -2,17 +2,24 @@ package fr.miage.kadi.ticket.adapter.in.web;
 
 import fr.miage.kadi.catalogue.adapter.in.web.UtilisateurCourant;
 import fr.miage.kadi.catalogue.domain.model.IdentifiantCompte;
+import fr.miage.kadi.ticket.application.port.in.ConsulterTickets;
 import fr.miage.kadi.ticket.application.port.in.DemandeImport;
 import fr.miage.kadi.ticket.application.port.in.ImporterTicket;
+import fr.miage.kadi.ticket.application.port.out.TicketResume;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.io.IOException;
+import java.net.URI;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,16 +27,45 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-/** F4 exposée en REST : importer un ticket de caisse, en photo ou en texte. */
+/** F4 exposée en REST : importer un ticket de caisse, en photo ou en texte, et retrouver ses tickets. */
 @RestController
 @RequestMapping("/api/v1")
 @Tag(name = "Import de tickets", description = "F4 : lire un ticket, corriger un prix mal lu par le total, rapprocher les articles du catalogue")
 class TicketController {
 
     private final ImporterTicket importer;
+    private final ConsulterTickets consulter;
 
-    TicketController(ImporterTicket importer) {
+    TicketController(ImporterTicket importer, ConsulterTickets consulter) {
         this.importer = importer;
+        this.consulter = consulter;
+    }
+
+    @GetMapping("/tickets")
+    @Operation(summary = "Mes tickets",
+            description = "Tickets importés par l'utilisateur courant, du plus récent au plus ancien (date d'achat).")
+    @ApiResponse(responseCode = "200", description = "Liste des tickets, vide si aucun ticket n'a été importé")
+    @ApiResponse(responseCode = "400", description = "Profil absent ou inconnu dans X-Utilisateur-Id")
+    List<TicketResume> mesTickets(@Parameter(hidden = true) @UtilisateurCourant IdentifiantCompte compte) {
+        return consulter.mesTickets(compte.valeur());
+    }
+
+    @GetMapping("/tickets/{ticketId}")
+    @Operation(summary = "Un de mes tickets", description = "Le ticket et ses lignes, avec le produit rapproché, le score et l'état.")
+    @ApiResponse(responseCode = "200", description = "Ticket et lignes")
+    @ApiResponse(responseCode = "400", description = "Profil absent ou inconnu dans X-Utilisateur-Id")
+    @ApiResponse(responseCode = "404", description = "Ticket inexistant, ou importé par un autre utilisateur")
+    ResponseEntity<?> monTicket(
+            @Parameter(hidden = true) @UtilisateurCourant IdentifiantCompte compte, @PathVariable long ticketId) {
+        return consulter.monTicket(compte.valeur(), ticketId)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> {
+                    // même réponse qu'un ticket inexistant : on ne révèle pas les tickets des autres
+                    ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND,
+                            "Aucun ticket " + ticketId + " parmi vos tickets");
+                    probleme.setTitle("Ticket introuvable");
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(probleme);
+                });
     }
 
     @PostMapping(value = "/tickets", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -57,6 +93,7 @@ class TicketController {
         DemandeImport demande = new DemandeImport(
                 compte.valeur(), fichier.getBytes(), fichier.getContentType(), Optional.ofNullable(magasinId),
                 reutiliserPrix, reutiliserCatalogue);
-        return ResponseEntity.status(HttpStatus.CREATED).body(TicketImporteReponse.de(importer.importer(demande)));
+        TicketImporteReponse reponse = TicketImporteReponse.de(importer.importer(demande));
+        return ResponseEntity.created(URI.create("/api/v1/tickets/" + reponse.id())).body(reponse);
     }
 }

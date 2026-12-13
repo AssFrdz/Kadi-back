@@ -1,5 +1,6 @@
 package fr.miage.kadi.ticket.config;
 
+import fr.miage.kadi.ticket.application.port.in.ConsulterTickets;
 import fr.miage.kadi.ticket.application.port.in.ImporterTicket;
 import fr.miage.kadi.ticket.application.port.out.CatalogueProduits;
 import fr.miage.kadi.ticket.application.port.out.CorrespondancesLibelle;
@@ -8,6 +9,7 @@ import fr.miage.kadi.ticket.application.port.out.Magasins;
 import fr.miage.kadi.ticket.application.port.out.PropositionsProduit;
 import fr.miage.kadi.ticket.application.port.out.PublicationPrix;
 import fr.miage.kadi.ticket.application.port.out.Tickets;
+import fr.miage.kadi.ticket.application.service.ConsulterTicketsService;
 import fr.miage.kadi.ticket.application.service.ImportTicketService;
 import fr.miage.kadi.ticket.domain.algo.CorrecteurParTotal;
 import fr.miage.kadi.ticket.domain.algo.LecteurDeTicket;
@@ -32,6 +34,11 @@ class TicketConfiguration {
     @Bean
     Normaliseur normaliseur() {
         return new Normaliseur();
+    }
+
+    @Bean
+    ConsulterTickets consulterTickets(Tickets tickets) {
+        return new ConsulterTicketsService(tickets);
     }
 
     @Bean

@@ -2,11 +2,14 @@ package fr.miage.kadi.ticket.adapter.in.web;
 
 import static fr.miage.kadi.UtilisateursSimulesDeTest.en;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import fr.miage.kadi.UtilisateursSimulesDeTest;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeEach;
@@ -167,6 +170,49 @@ class ImportTicketApiIT {
                         .with(en(karim)))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.title").value("Magasin introuvable"));
+    }
+
+    @Test
+    void l_utilisateur_retrouve_son_ticket_et_ses_lignes() throws Exception {
+        String reponse = importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "false", "false")
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", org.hamcrest.Matchers.startsWith("/api/v1/tickets/")))
+                .andReturn().getResponse().getContentAsString();
+        long ticketId = ((Number) JsonPath.read(reponse, "$.id")).longValue();
+
+        mockMvc.perform(get("/api/v1/tickets").with(en(karim)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(ticketId))
+                .andExpect(jsonPath("$[0].magasinNom").value("Super Kadi Test"))
+                .andExpect(jsonPath("$[0].total").value(2.95))
+                .andExpect(jsonPath("$[0].nombreLignes").value(2))
+                .andExpect(jsonPath("$[0].aValider").value(1));
+
+        mockMvc.perform(get("/api/v1/tickets/{id}", ticketId).with(en(karim)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticket.id").value(ticketId))
+                .andExpect(jsonPath("$.lignes.length()").value(2))
+                .andExpect(jsonPath("$.lignes[0].rang").value(1))
+                .andExpect(jsonPath("$.lignes[0].produitLibelle").value("Farine de blé T45 (test ticket)"))
+                .andExpect(jsonPath("$.lignes[0].etat").value("RAPPROCHEE_AUTO"))
+                .andExpect(jsonPath("$.lignes[1].produitId").doesNotExist())
+                .andExpect(jsonPath("$.lignes[1].etat").value("INCONNUE"));
+    }
+
+    @Test
+    void un_utilisateur_ne_voit_pas_les_tickets_des_autres() throws Exception {
+        String reponse = importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "false", "false")
+                .andReturn().getResponse().getContentAsString();
+        long ticketId = ((Number) JsonPath.read(reponse, "$.id")).longValue();
+        long sophie = UtilisateursSimulesDeTest.creer(jdbc, "sophie.ticket@kadi.test");
+
+        mockMvc.perform(get("/api/v1/tickets").with(en(sophie)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+        mockMvc.perform(get("/api/v1/tickets/{id}", ticketId).with(en(sophie)))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
     private ResultActions importer(String texte, String typeMime, String reutiliserPrix, String reutiliserCatalogue)
