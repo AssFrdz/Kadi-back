@@ -17,10 +17,68 @@ public record Format(BigDecimal valeur, UniteFormat unite) {
             throw new DonneeTicketInvalideException("Un format est strictement positif : " + valeur);
         }
     }
+    private static BigDecimal convertirEnBase(
+        BigDecimal valeur,
+        UniteFormat unite) {
+
+    return switch (unite) {
+
+        case KILOGRAMME ->
+                valeur.multiply(
+                        BigDecimal.valueOf(1000));
+
+        case LITRE ->
+                valeur.multiply(
+                        BigDecimal.valueOf(1000));
+
+        case CENTILITRE ->
+                valeur.multiply(
+                        BigDecimal.TEN);
+
+        default ->
+                valeur;
+    };
+}
+
+private static UniteFormat uniteDeBase(
+        UniteFormat unite) {
+
+    return switch (unite) {
+
+        case KILOGRAMME -> UniteFormat.GRAMME;
+        case MILLILITRE -> UniteFormat.MILLILITRE;
+        case CENTILITRE -> UniteFormat.MILLILITRE;
+        case LITRE -> UniteFormat.MILLILITRE;
+
+        default -> unite;
+    };
+}
 
     /** Vrai si les deux formats désignent le même conditionnement après conversion (1,5 L = 150 cl). */
-    public boolean estEquivalentA(Format autre) {
-        // TODO(Assia) : convertir dans l'unité de base (g, ml, pièce) puis comparer avec compareTo
-        throw new UnsupportedOperationException("À implémenter");
+    public boolean estEquivalentA(
+        Format autre) {
+
+    if (autre == null) {
+        return false;
     }
+
+    BigDecimal thisValeur = convertirEnBase(
+            valeur,
+            unite
+    );
+
+    BigDecimal autreValeur = convertirEnBase(
+            autre.valeur,
+            autre.unite
+    );
+
+    UniteFormat thisBase =
+            uniteDeBase(unite);
+
+    UniteFormat autreBase =
+            uniteDeBase(autre.unite);
+
+    return thisBase == autreBase
+            && thisValeur.compareTo(autreValeur) == 0;
+}
 }
