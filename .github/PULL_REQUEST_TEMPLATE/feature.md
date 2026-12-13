@@ -64,8 +64,8 @@ Closes #
 | Spécification | % | 40 % |
 | Algorithmique | % | 30 % |
 | Validation | % | 20 % |
-| Code | % | 70 % |
-| Tests | % | 60 % |
-| CI/CD | % | 80 % |
+| Code | % | 90 % |
+| Tests | % | 70 % |
+| CI/CD | % | 90 % |
 | Rédaction | % | 70 % |
 | Débogage | % | 70 % |
