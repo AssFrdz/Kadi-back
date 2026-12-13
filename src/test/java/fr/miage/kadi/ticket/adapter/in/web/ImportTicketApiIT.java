@@ -1,0 +1,156 @@
+package fr.miage.kadi.ticket.adapter.in.web;
+
+import static fr.miage.kadi.UtilisateursSimulesDeTest.en;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import fr.miage.kadi.UtilisateursSimulesDeTest;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Import d'un ticket de bout en bout par HTTP : contexte complet, PostgreSQL, Flyway (V5).
+ * La farine est un libellé déjà validé pour l'enseigne : elle est rapprochée sans calcul de score,
+ * ce qui rend le test indépendant des seuils. Tout est annulé après chaque test.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class ImportTicketApiIT {
+
+    private static final String TICKET = """
+            SUPER KADI TEST
+            12 RUE DES LILAS
+            01/12/2026 09:05
+            FARINE T45 1KG           0,95
+            ARTICLE MYSTERE          2,00
+            TOTAL                    2,95
+            CB                       2,95
+            TICKET N° 0042-9999
+            MERCI DE VOTRE VISITE
+            """;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private long karim;
+    private long magasin;
+    private long farine;
+
+    @BeforeEach
+    void preparer() {
+        karim = UtilisateursSimulesDeTest.creer(jdbc, "karim.ticket@kadi.test");
+        long admin = UtilisateursSimulesDeTest.idDe(jdbc, "admin@kadi.local");
+        long enseigne = jdbc.queryForObject("INSERT INTO enseigne (nom) VALUES ('Super Kadi (test ticket)') RETURNING id", Long.class);
+        magasin = jdbc.queryForObject("INSERT INTO magasin (enseigne_id, nom) VALUES (?, 'Super Kadi Test') RETURNING id",
+                Long.class, enseigne);
+        farine = jdbc.queryForObject("INSERT INTO produit (libelle, code_barres) VALUES ('Farine de blé T45 (test ticket)', '2999999999971') RETURNING id",
+                Long.class);
+        jdbc.update("INSERT INTO correspondance_libelle (enseigne_id, libelle_normalise, produit_id, valide_par) VALUES (?, 'farine t45 1kg', ?, ?)",
+                enseigne, farine, admin);
+    }
+
+    @Test
+    void le_ticket_est_lu_rapproche_et_ses_prix_publies_si_l_utilisateur_l_accepte() throws Exception {
+        importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "true", "true")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nomMagasinLu").value("SUPER KADI TEST"))
+                .andExpect(jsonPath("$.totalImprime").value(2.95))
+                .andExpect(jsonPath("$.coherent").value(true))
+                .andExpect(jsonPath("$.lignes.length()").value(2))
+                .andExpect(jsonPath("$.lignes[0].produitId").value(farine))
+                .andExpect(jsonPath("$.lignes[0].etat").value("RAPPROCHEE_AUTO"))
+                .andExpect(jsonPath("$.lignes[0].score").value(1.0))
+                .andExpect(jsonPath("$.lignes[1].etat").value("INCONNUE"));
+
+        assertThat(compter("SELECT count(*) FROM ticket WHERE compte_id = ?", karim)).isEqualTo(1);
+        assertThat(compter("SELECT count(*) FROM ligne_ticket l JOIN ticket t ON t.id = l.ticket_id WHERE t.compte_id = ?", karim))
+                .isEqualTo(2);
+        // un relevé TICKET pour la farine, dans le magasin du ticket ; aucun pour l'article inconnu
+        assertThat(compter("SELECT count(*) FROM releve_de_prix WHERE produit_id = ? AND magasin_id = ? AND type_preuve = 'TICKET' AND prix = 0.95",
+                farine, magasin)).isEqualTo(1);
+        assertThat(compter("SELECT count(*) FROM proposition_produit p JOIN ticket t ON t.id = p.ticket_id WHERE t.compte_id = ? AND p.libelle_brut = 'ARTICLE MYSTERE'",
+                karim)).isEqualTo(1);
+    }
+
+    @Test
+    void sans_case_cochee_aucun_prix_ni_aucune_proposition_n_est_cree() throws Exception {
+        importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "false", "false").andExpect(status().isCreated());
+
+        assertThat(compter("SELECT count(*) FROM releve_de_prix WHERE produit_id = ?", farine)).isZero();
+        assertThat(compter("SELECT count(*) FROM proposition_produit p JOIN ticket t ON t.id = p.ticket_id WHERE t.compte_id = ?", karim))
+                .isZero();
+    }
+
+    @Test
+    void importer_deux_fois_le_meme_ticket_renvoie_409_sans_rien_creer_de_plus() throws Exception {
+        importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "true", "false").andExpect(status().isCreated());
+
+        importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "true", "false")
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        assertThat(compter("SELECT count(*) FROM ticket WHERE compte_id = ?", karim)).isEqualTo(1);
+        assertThat(compter("SELECT count(*) FROM releve_de_prix WHERE produit_id = ?", farine)).isEqualTo(1);
+    }
+
+    @Test
+    void une_photo_est_refusee_en_415_tant_que_l_ocr_n_est_pas_branche() throws Exception {
+        importer(TICKET, MediaType.IMAGE_PNG_VALUE, "false", "false")
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void un_texte_sans_article_ni_total_est_illisible() throws Exception {
+        importer("MERCI DE VOTRE VISITE\n", MediaType.TEXT_PLAIN_VALUE, "false", "false")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void un_magasin_non_reconnu_demande_a_l_utilisateur_de_le_choisir() throws Exception {
+        importer(TICKET.replace("SUPER KADI TEST", "ZZZ QWX"), MediaType.TEXT_PLAIN_VALUE, "false", "false")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.title").value("Magasin non reconnu"));
+
+        mockMvc.perform(multipart("/api/v1/tickets")
+                        .file(fichier(TICKET.replace("SUPER KADI TEST", "ZZZ QWX"), MediaType.TEXT_PLAIN_VALUE))
+                        .param("magasinId", String.valueOf(magasin))
+                        .with(en(karim)))
+                .andExpect(status().isCreated());
+    }
+
+    private ResultActions importer(String texte, String typeMime, String reutiliserPrix, String reutiliserCatalogue)
+            throws Exception {
+        return mockMvc.perform(multipart("/api/v1/tickets")
+                .file(fichier(texte, typeMime))
+                .param("reutiliserPrix", reutiliserPrix)
+                .param("reutiliserCatalogue", reutiliserCatalogue)
+                .with(en(karim)));
+    }
+
+    private static MockMultipartFile fichier(String texte, String typeMime) {
+        return new MockMultipartFile("fichier", "ticket.txt", typeMime, texte.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private long compter(String sql, Object... parametres) {
+        return jdbc.queryForObject(sql, Long.class, parametres);
+    }
+}
