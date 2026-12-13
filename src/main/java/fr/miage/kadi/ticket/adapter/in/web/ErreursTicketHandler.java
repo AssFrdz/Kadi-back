@@ -1,8 +1,10 @@
 package fr.miage.kadi.ticket.adapter.in.web;
 
 import fr.miage.kadi.ticket.application.exception.FormatNonPrisEnChargeException;
+import fr.miage.kadi.ticket.application.exception.LigneNonConservableException;
 import fr.miage.kadi.ticket.application.exception.MagasinIntrouvableException;
 import fr.miage.kadi.ticket.application.exception.OcrIndisponibleException;
+import fr.miage.kadi.ticket.application.exception.TicketIntrouvableException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import fr.miage.kadi.ticket.domain.exception.DonneeTicketInvalideException;
 import fr.miage.kadi.ticket.domain.exception.TicketDejaImporteException;
@@ -52,6 +54,16 @@ class ErreursTicketHandler {
     @ExceptionHandler(MagasinIntrouvableException.class)
     ProblemDetail magasinIntrouvable(MagasinIntrouvableException exception) {
         return probleme(HttpStatus.UNPROCESSABLE_CONTENT, "Magasin introuvable", exception.getMessage());
+    }
+
+    @ExceptionHandler(TicketIntrouvableException.class)
+    ProblemDetail ticketIntrouvable(TicketIntrouvableException exception) {
+        return probleme(HttpStatus.NOT_FOUND, "Ticket introuvable", exception.getMessage());
+    }
+
+    @ExceptionHandler(LigneNonConservableException.class)
+    ProblemDetail ligneNonConservable(LigneNonConservableException exception) {
+        return probleme(HttpStatus.BAD_REQUEST, "Article non conservable", exception.getMessage());
     }
 
     private static ProblemDetail probleme(HttpStatus statut, String titre, String detail) {

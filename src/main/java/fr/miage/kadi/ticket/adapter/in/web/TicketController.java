@@ -2,6 +2,8 @@ package fr.miage.kadi.ticket.adapter.in.web;
 
 import fr.miage.kadi.catalogue.adapter.in.web.UtilisateurCourant;
 import fr.miage.kadi.catalogue.domain.model.IdentifiantCompte;
+import fr.miage.kadi.ticket.application.port.in.ConserverArticlesInconnus;
+import fr.miage.kadi.ticket.application.port.in.ConserverArticlesInconnus.BesoinConserve;
 import fr.miage.kadi.ticket.application.port.in.ConsulterTickets;
 import fr.miage.kadi.ticket.application.port.in.DemandeImport;
 import fr.miage.kadi.ticket.application.port.in.ImporterTicket;
@@ -21,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -35,9 +38,11 @@ class TicketController {
 
     private final ImporterTicket importer;
     private final ConsulterTickets consulter;
+    private final ConserverArticlesInconnus conserver;
 
-    TicketController(ImporterTicket importer, ConsulterTickets consulter) {
+    TicketController(ImporterTicket importer, ConsulterTickets consulter, ConserverArticlesInconnus conserver) {
         this.importer = importer;
+        this.conserver = conserver;
         this.consulter = consulter;
     }
 
@@ -95,5 +100,24 @@ class TicketController {
                 reutiliserPrix, reutiliserCatalogue);
         TicketImporteReponse reponse = TicketImporteReponse.de(importer.importer(demande));
         return ResponseEntity.created(URI.create("/api/v1/tickets/" + reponse.id())).body(reponse);
+    }
+
+    @PostMapping("/tickets/{ticketId}/besoins-personnalises")
+    @Operation(summary = "Conserver des articles inconnus comme besoins personnalisés",
+            description = "Chaque ligne INCONNUE choisie devient un besoin personnalisé de l'utilisateur (F1), avec le "
+                    + "libellé lu sur le ticket : utilisable tout de suite par son auteur, et proposé en modération à "
+                    + "l'administrateur. Un besoin de même libellé déjà créé par l'utilisateur est réutilisé.")
+    @ApiResponse(responseCode = "200", description = "Un besoin par ligne, dans l'ordre des rangs demandés")
+    @ApiResponse(responseCode = "400", description = "Aucun rang, rang absent du ticket, ligne déjà rattachée à un produit, ou profil absent")
+    @ApiResponse(responseCode = "404", description = "Ticket inexistant, ou importé par un autre utilisateur")
+    List<BesoinConserve> conserverArticlesInconnus(
+            @Parameter(hidden = true) @UtilisateurCourant IdentifiantCompte compte,
+            @PathVariable long ticketId,
+            @RequestBody ArticlesAConserver demande) {
+        return conserver.conserver(compte.valeur(), ticketId, demande.rangs());
+    }
+
+    /** Rangs des lignes du ticket à conserver. */
+    record ArticlesAConserver(List<Integer> rangs) {
     }
 }

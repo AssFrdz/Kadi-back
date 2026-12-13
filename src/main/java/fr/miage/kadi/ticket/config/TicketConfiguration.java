@@ -1,7 +1,9 @@
 package fr.miage.kadi.ticket.config;
 
+import fr.miage.kadi.ticket.application.port.in.ConserverArticlesInconnus;
 import fr.miage.kadi.ticket.application.port.in.ConsulterTickets;
 import fr.miage.kadi.ticket.application.port.in.ImporterTicket;
+import fr.miage.kadi.ticket.application.port.out.BesoinsPersonnels;
 import fr.miage.kadi.ticket.application.port.out.CatalogueProduits;
 import fr.miage.kadi.ticket.application.port.out.CorrespondancesLibelle;
 import fr.miage.kadi.ticket.application.port.out.LecteurOcr;
@@ -9,6 +11,7 @@ import fr.miage.kadi.ticket.application.port.out.Magasins;
 import fr.miage.kadi.ticket.application.port.out.PropositionsProduit;
 import fr.miage.kadi.ticket.application.port.out.PublicationPrix;
 import fr.miage.kadi.ticket.application.port.out.Tickets;
+import fr.miage.kadi.ticket.application.service.ConserverArticlesInconnusService;
 import fr.miage.kadi.ticket.application.service.ConsulterTicketsService;
 import fr.miage.kadi.ticket.application.service.ImportTicketService;
 import fr.miage.kadi.ticket.domain.algo.CorrecteurParTotal;
@@ -39,6 +42,15 @@ class TicketConfiguration {
     @Bean
     ConsulterTickets consulterTickets(Tickets tickets) {
         return new ConsulterTicketsService(tickets);
+    }
+
+    /** Tous les articles choisis sont conservés, ou aucun. */
+    @Bean
+    ConserverArticlesInconnus conserverArticlesInconnus(
+            Tickets tickets, BesoinsPersonnels besoins, PlatformTransactionManager transactions) {
+        ConserverArticlesInconnusService service = new ConserverArticlesInconnusService(tickets, besoins);
+        TransactionTemplate transaction = new TransactionTemplate(transactions);
+        return (compteId, ticketId, rangs) -> transaction.execute(statut -> service.conserver(compteId, ticketId, rangs));
     }
 
     @Bean

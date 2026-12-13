@@ -4,6 +4,7 @@ import static fr.miage.kadi.UtilisateursSimulesDeTest.en;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -213,6 +214,57 @@ class ImportTicketApiIT {
         mockMvc.perform(get("/api/v1/tickets/{id}", ticketId).with(en(sophie)))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void un_article_inconnu_est_conserve_comme_besoin_personnalise_en_attente_de_moderation() throws Exception {
+        long ticketId = importerEtLireId();
+
+        mockMvc.perform(post("/api/v1/tickets/{id}/besoins-personnalises", ticketId).with(en(karim))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rangs\": [2]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].rang").value(2))
+                .andExpect(jsonPath("$[0].libelle").value("ARTICLE MYSTERE"));
+
+        assertThat(compter("SELECT count(*) FROM besoin_personnalise WHERE compte_id = ? AND libelle = 'ARTICLE MYSTERE' "
+                + "AND statut = 'EN_ATTENTE'", karim)).isEqualTo(1);
+
+        // Le même article conservé une seconde fois réutilise le besoin existant.
+        mockMvc.perform(post("/api/v1/tickets/{id}/besoins-personnalises", ticketId).with(en(karim))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rangs\": [2]}"))
+                .andExpect(status().isOk());
+        assertThat(compter("SELECT count(*) FROM besoin_personnalise WHERE compte_id = ?", karim)).isEqualTo(1);
+    }
+
+    @Test
+    void une_ligne_deja_rapprochee_n_est_pas_conservee_et_rien_n_est_cree() throws Exception {
+        long ticketId = importerEtLireId();
+
+        mockMvc.perform(post("/api/v1/tickets/{id}/besoins-personnalises", ticketId).with(en(karim))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rangs\": [2, 1]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Article non conservable"));
+
+        assertThat(compter("SELECT count(*) FROM besoin_personnalise WHERE compte_id = ?", karim)).isZero();
+    }
+
+    @Test
+    void on_ne_conserve_pas_les_articles_du_ticket_d_un_autre() throws Exception {
+        long ticketId = importerEtLireId();
+        long sophie = UtilisateursSimulesDeTest.creer(jdbc, "sophie.besoin@kadi.test");
+
+        mockMvc.perform(post("/api/v1/tickets/{id}/besoins-personnalises", ticketId).with(en(sophie))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"rangs\": [2]}"))
+                .andExpect(status().isNotFound());
+    }
+
+    private long importerEtLireId() throws Exception {
+        String reponse = importer(TICKET, MediaType.TEXT_PLAIN_VALUE, "false", "false")
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(reponse, "$.id")).longValue();
     }
 
     private ResultActions importer(String texte, String typeMime, String reutiliserPrix, String reutiliserCatalogue)
