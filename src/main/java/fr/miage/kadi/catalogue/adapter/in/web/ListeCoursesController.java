@@ -5,6 +5,7 @@ import fr.miage.kadi.catalogue.application.service.GererListeCoursesService;
 import fr.miage.kadi.catalogue.application.service.GererListeCoursesService.Decision;
 import fr.miage.kadi.catalogue.application.service.GererListeCoursesService.DemandeAjoutLigne;
 import fr.miage.kadi.catalogue.application.service.GererListeCoursesService.ResultatAjoutLigne;
+import fr.miage.kadi.catalogue.application.service.GererMesListesService;
 import fr.miage.kadi.catalogue.domain.model.IdentifiantCompte;
 import fr.miage.kadi.catalogue.domain.model.Quantite;
 import fr.miage.kadi.catalogue.domain.model.TypeReference;
@@ -39,9 +40,11 @@ class ListeCoursesController {
     static final BigDecimal QUANTITE_MAXIMALE = new BigDecimal("100000");
 
     private final GererListeCoursesService liste;
+    private final GererMesListesService listes;
 
-    ListeCoursesController(GererListeCoursesService liste) {
+    ListeCoursesController(GererListeCoursesService liste, GererMesListesService listes) {
         this.liste = liste;
+        this.listes = listes;
     }
 
     @GetMapping
@@ -58,13 +61,7 @@ class ListeCoursesController {
                     + "recherche. Statut AJOUTEE (201), FUSIONNEE (200) ou CONFIRMATION_REQUISE (200, rien n'est "
                     + "modifié) ; renvoyer alors la même demande avec decision FUSIONNER (et ligneAFusionner) ou SEPARER.")
     ResponseEntity<AjoutLigneResponse> ajouter(@UtilisateurCourant IdentifiantCompte proprietaire, @RequestBody AjoutLigneRequest requete) {
-        ResultatAjoutLigne resultat = liste.ajouter(proprietaire, new DemandeAjoutLigne(
-                valeur(TypeReference.class, requete.type(), "Le type de référence"),
-                requete.referenceId(), requete.libelle(),
-                new Quantite(quantite(requete.quantite()), valeur(UniteQuantite.class, requete.unite(), "L'unité")),
-                requete.formatSouhaite(),
-                requete.decision() == null ? null : valeur(Decision.class, requete.decision(), "La décision"),
-                requete.ligneAFusionner()));
+        ResultatAjoutLigne resultat = liste.ajouter(proprietaire, demande(requete));
         HttpStatus statut = resultat.statut() == ResultatAjoutLigne.Statut.AJOUTEE ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(statut).body(new AjoutLigneResponse(resultat.statut().name(), resultat.ligneId(),
                 resultat.lignesCandidates(), reponse(proprietaire).lignes()));
@@ -78,6 +75,17 @@ class ListeCoursesController {
         return reponse(proprietaire);
     }
 
+    @PatchMapping("/lignes/{ligneId}/coche")
+    @Operation(summary = "Cocher ou décocher une ligne", description = "Produit acheté ou non ; la liste reste modifiable.")
+    ListeResponse cocher(@UtilisateurCourant IdentifiantCompte proprietaire, @PathVariable UUID ligneId,
+            @RequestBody CocherRequest requete) {
+        if (requete.coche() == null) {
+            throw new IllegalArgumentException("Le champ coche est obligatoire (true ou false).");
+        }
+        listes.cocherDansPrincipale(proprietaire, ligneId, requete.coche());
+        return reponse(proprietaire);
+    }
+
     @DeleteMapping("/lignes/{ligneId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer une ligne")
@@ -85,11 +93,21 @@ class ListeCoursesController {
         liste.supprimer(proprietaire, ligneId);
     }
 
+    static DemandeAjoutLigne demande(AjoutLigneRequest requete) {
+        return new DemandeAjoutLigne(
+                valeur(TypeReference.class, requete.type(), "Le type de référence"),
+                requete.referenceId(), requete.libelle(),
+                new Quantite(quantite(requete.quantite()), valeur(UniteQuantite.class, requete.unite(), "L'unité")),
+                requete.formatSouhaite(),
+                requete.decision() == null ? null : valeur(Decision.class, requete.decision(), "La décision"),
+                requete.ligneAFusionner());
+    }
+
     private ListeResponse reponse(IdentifiantCompte proprietaire) {
         return new ListeResponse(liste.consulter(proprietaire).stream().map(LigneResponse::depuis).toList());
     }
 
-    private static BigDecimal quantite(BigDecimal valeur) {
+    static BigDecimal quantite(BigDecimal valeur) {
         if (valeur == null) {
             throw new IllegalArgumentException("La quantité est obligatoire.");
         }
@@ -105,7 +123,7 @@ class ListeCoursesController {
         return valeur;
     }
 
-    private static <E extends Enum<E>> E valeur(Class<E> type, String texte, String nom) {
+    static <E extends Enum<E>> E valeur(Class<E> type, String texte, String nom) {
         String acceptees = Arrays.stream(type.getEnumConstants()).map(Enum::name).collect(Collectors.joining(", "));
         if (texte == null || texte.isBlank()) {
             throw new IllegalArgumentException(nom + " est obligatoire (" + acceptees + ").");
@@ -125,6 +143,9 @@ class ListeCoursesController {
     record ModifierQuantiteRequest(BigDecimal quantite) {
     }
 
+    record CocherRequest(Boolean coche) {
+    }
+
     record ListeResponse(List<LigneResponse> lignes) {
     }
 
@@ -133,11 +154,11 @@ class ListeCoursesController {
 
     record LigneResponse(UUID id, TypeReference type, long referenceId, String libelle, String marque,
             String formatProduit, BigDecimal quantite, UniteQuantite unite, String formatSouhaite, String statutBesoin,
-            List<UniteQuantite> unitesAutorisees) {
+            List<UniteQuantite> unitesAutorisees, boolean coche) {
         static LigneResponse depuis(LigneListeVue vue) {
             return new LigneResponse(vue.id(), vue.type(), vue.referenceId(), vue.libelle(), vue.marque(),
                     vue.formatProduit(), new BigDecimal(vue.quantite().stripTrailingZeros().toPlainString()),
-                    vue.unite(), vue.formatSouhaite(), vue.statutBesoin(), vue.unitesAutorisees());
+                    vue.unite(), vue.formatSouhaite(), vue.statutBesoin(), vue.unitesAutorisees(), vue.coche());
         }
     }
 }
