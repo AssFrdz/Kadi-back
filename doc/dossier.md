@@ -97,7 +97,7 @@ Une feature touche la base de données, le back, l'API REST et le front. Elle es
 | Version | Amal BENATALLAH | Adam BENDJEBBAR | Assia FERRADJ |
 |---|---|---|---|
 | **v0.1.0** 24/11 | [**F3 · Où acheter ce produit**<br>non livrée, reportée en v0.2.0]{.retiree} | **F2 · Algorithme de recherche fiable de prix**<br>médiane pondérée par sélection rapide, écart absolu médian et score z robuste, confiance par taille effective de Kish | **F1 · Construction et gestion d'une liste et d'un catalogue de produits**<br>normalisation des libellés, présélection par trigrammes (`pg_trgm`), similarité de Dice, seuil de décision mesuré |
-| **v0.2.0** 08/12 | [**F3 · Où acheter ce produit**<br>reprise par Adam]{.retiree}<br>[**F6 · Optimiser ma liste**<br>au plus deux magasins, toutes les combinaisons essayées en O(m²·n), trajet estimé à vol d'oiseau]{.retiree} | **F3 · Où acheter ce produit** (reprise d'Amal)<br>front de Pareto sur le prix, la distance à vol d'oiseau et la confiance du prix ; tri puis balayage en O(n log n), comparé à la force brute sur toutes les paires ; magasin témoin pour chaque offre écartée<br>[**F5 · Vérification des promotions**<br>reportée, Adam reprend F3]{.retiree} | **F4 · Import de tickets**<br>lecture des lignes par machine à états, affectation des libellés aux produits par l'algorithme hongrois en O(n³), comparée à l'essai de toutes les affectations sur de petits tickets, contrôle par le total, import sans doublon<br>**F1 · plusieurs listes par utilisateur** |
+| **v0.2.0** 08/12 | [**F3 · Où acheter ce produit**<br>reprise par Adam]{.retiree}<br>[**F6 · Optimiser ma liste**<br>au plus deux magasins, toutes les combinaisons essayées en O(m²·n), trajet estimé à vol d'oiseau]{.retiree} | **F3 · Où acheter ce produit** (reprise d'Amal)<br>front de Pareto sur le prix, la distance à vol d'oiseau et la confiance du prix ; tri puis balayage en O(n log n), comparé à la force brute sur toutes les paires ; magasin témoin pour chaque offre écartée<br>[**F5 · Vérification des promotions**<br>reportée, Adam reprend F3]{.retiree} | **F4 · Import de tickets**<br>lecture des lignes par machine à états, rapprochement des libellés aux produits par score de ressemblance (Dice, marque, format) et choix glouton du meilleur candidat (l'algorithme hongrois, en O(n³), a été écarté), contrôle par le total, import sans doublon<br>**F1 · plusieurs listes par utilisateur** |
 | **v1.0.0** 19/01 | [**F9 · Alternatives**<br>contraintes dures, sac à dos à choix multiples par programmation dynamique]{.retiree} | **F8 · Alertes prix**<br>médiane glissante, détection d'une baisse durable par CUSUM | **F7 · Mon inflation**<br>indices de Laspeyres, Paasche et Fisher chaînés, repli sur les indices Insee par rayon |
 
 **Une répartition revue en cours de route.** Amal a quitté le projet. Nous nous sommes repartagé ses features : Adam reprend F3 en v0.2.0, à la place de F5, qui est reportée. F6 et F9 ne sont pas attribuées pour l'instant. Les features d'Amal restent au plan, en grisé, pour garder la trace de la répartition de départ.
@@ -222,7 +222,7 @@ Release : [v0.1.0](https://github.com/AssFrdz/Kadi-back/releases/tag/v0.1.0), av
 
 **Limites.** Une seule liste par utilisateur pour l'instant ; plusieurs listes nommées arrivent en v0.2.0 (voir l'[architecture](#architecture)). Il manque encore les catégories personnelles, la vue regroupée, les choix mémorisés, les filtres par catégorie et l'import large d'Open Food Facts : ces critères sont reportés et listés dans la fiche. Sans authentification, n'importe qui peut choisir n'importe quel profil. Cela convient pour une démonstration, pas pour une mise en production.
 
-**Part IA / part humaine.** Le besoin, la conception, la spécification et le choix de l'algorithme sont humains. Une grande partie du code Java, SQL et Angular, et du code des tests, a été générée par l'assistant (Claude Code), puis relue et comprise avant chaque commit. Le haut niveau tient tous ses planchers. Deux plafonds du bas niveau sont dépassés, et nous le déclarons : **Code** (85 % pour 70 %) et **Tests** (70 % pour 60 %).
+**Part IA / part humaine.** Le besoin, la conception, la spécification et le choix de l'algorithme sont humains. Une grande partie du code Java, SQL et Angular, et du code des tests, a été générée par l'assistant (Claude Code), puis relue et comprise avant chaque commit. Le haut niveau tient tous ses planchers. Avec les plafonds communs fixés en v0.1.1 (Code 90 %, Tests 70 %), tous les objectifs sont tenus : **Code** 85 % et **Tests** 70 %.
 
 ![](part-ia/F1-construire-ma-liste.svg){.araignee}
 
@@ -281,6 +281,102 @@ Le total de F2 (74) est plus grand que la somme des lignes (61), car un test par
 
 **Ce qui n'est pas encore testé.** Aucun test de charge : les volumes réels (un catalogue complet, toute la base Open Prices) n'ont été mesurés qu'à la main. Le front n'a qu'un seul scénario de bout en bout.
 
+# Release v0.2.0 {.partie}
+
+# Livraison v0.2.0 {#livraison-v020}
+
+| Feature | Responsable | Algorithme | BD | API | Tests |
+|------------|--------|--------------|-------------------|-------------------|-----|
+| F3 Où acheter ce produit | Adam (reprise d'Amal) | front de Pareto par tri et balayage, haversine | `V6__positions_magasins` | `/produits/{id}/ou-acheter` | 32 |
+| F4 Import de tickets | Assia | machine à états, correction par le total, Dice, choix glouton | `V5__import_tickets`<br>`V7__ticket_sans_magasin` | `/tickets`<br>`/tickets/{id}`<br>`/tickets/{id}/besoins-personnalises` | 44 |
+| F1 Plusieurs listes (extension) | Assia | — | `V8__listes_multiples` | `/listes`<br>`/liste/lignes/{id}/coche` | 8 |
+
+Les chemins de l'API sont relatifs à `/api/v1`.
+
+Release : [v0.2.0](https://github.com/AssFrdz/Kadi-back/releases/tag/v0.2.0), avec le jar exécutable, ce dossier et le code source. Le back compte 325 tests (détail en [section tests](#tests-v020)). Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi-front). Les fiches complètes sont dans `doc/features/`.
+
+**Ce qui a changé depuis la v0.1.0.**
+
+- **F3 reprise par Adam.** Après le départ d'Amal, F3 a été recadrée sur un seul produit et trois critères ; F5 est reportée.
+- **F4 : glouton plutôt qu'hongrois.** Chaque article du ticket garde son meilleur candidat. Une affectation globale n'apporterait quelque chose que si deux articles se disputaient le même produit, et un rapprochement douteux part de toute façon en validation.
+- **Plusieurs listes.** Prévues au plan, elles sont livrées avec F4 : la liste de F1 devient la liste principale, « Ma liste ».
+- **Revue croisée.** Chacun a relu la PR de l'autre. Les défauts relevés (numéro de ticket mal lu, ligne de téléphone prise pour un article, score plafonné sans marque ; magasins écartés sans explication, relevés de démonstration qui vieillissaient, appels à F2 non bornés) sont corrigés et testés dans cette version.
+
+# F3 — Où acheter ce produit (Adam) {#f3}
+
+**Besoin.** Pour un produit, les magasins autour de soi n'affichent pas le même prix, et ce prix n'est pas toujours sûr. Le moins cher peut être à 12 km, ou reposer sur un seul relevé ancien ; le plus proche peut coûter 40 % de plus. Additionner des euros, des kilomètres et une confiance n'a pas de sens. Kadi ne choisit donc pas à la place de l'utilisateur : il écarte les magasins qui ne valent pas le coup, et dit pour chacun lequel le bat.
+
+**L'algorithme, simplement.** Un magasin A *domine* un magasin B s'il est au moins aussi bon sur le prix, la distance et la confiance du prix, et strictement meilleur sur l'un des trois. Kadi garde les magasins qu'aucun autre ne domine : le *front de Pareto*.
+
+1. *Mesurer la distance* à vol d'oiseau (formule de haversine), arrondie aux 100 m.
+2. *Trier* les magasins du plus proche au plus loin, puis par prix.
+3. *Balayer* dans cet ordre en tenant, pour chaque niveau de confiance, le prix le plus bas déjà retenu parmi les magasins au moins aussi fiables. Un magasin plus cher que cette case est écarté, avec le magasin de la case comme témoin ; sinon il est retenu.
+4. *Chiffrer les compromis* : économie et détour aller-retour par rapport au plus proche et, si l'utilisateur dit comment il se déplace, le gain net après le trajet.
+
+**Exemple.** Dans le scénario de Karim, sur douze magasins, Kadi en garde trois : le plus proche (13,40 €, 0,6 km), un compromis au prix le plus sûr (12,60 €, 1,8 km) et le moins cher (11,95 €, 4,2 km). En voiture à 0,15 € par km, le compromis rapporte 0,44 € après le trajet, le moins cher 0,37 €.
+
+**Pourquoi ce choix.** Comparer toutes les paires de magasins est juste mais coûte O(n²) ; c'est l'oracle des tests. Le tri puis le balayage coûtent O(n log n), car il n'y a que trois niveaux de confiance. Une somme pondérée des critères aurait demandé des poids arbitraires et caché le compromis.
+
+**Couches.**
+
+- **BD** : `V6__positions_magasins.sql` ajoute la latitude et la longitude des magasins, remplies par l'import Open Prices (positions OpenStreetMap).
+- **Back** : module `comparaison` ; le prix et sa confiance viennent de F2 par un port de sortie.
+- **API** : `GET /api/v1/produits/{produitId}/ou-acheter` (rayon de 20 km au plus, 30 magasins les plus proches) ; magasins retenus avec leurs compromis, écartés avec leur raison (`DOMINE` ou `UNITE_DIFFERENTE`).
+- **Front** : écran « Où acheter », ouvert depuis « Prix d'un produit ».
+
+**Limites.** Distance à vol d'oiseau, pas un trajet. Seul le produit exact est comparé. Sur les vraies données Open Prices, deux produits seulement ont des prix récents dans au moins trois magasins de la zone de démonstration : la démonstration utilise donc un jeu simulé, présenté comme tel. Les tickets de F4 sont la source qui densifiera ces données.
+
+**Part IA / part humaine.** Valeurs déclarées dans `doc/part-ia/F3-ou-acheter.json` et lues dans la fiche de F3. Le bas niveau tient tous ses plafonds. Deux objectifs du haut niveau ne sont pas tenus, et c'est déclaré : **Validation** (30 % pour 20 %) et **Algorithmique** (35 % pour 30 %).
+
+![](part-ia/F3-ou-acheter.svg){.araignee}
+
+# F4 — Import de tickets (Assia) {#f4}
+
+**Besoin.** Ressaisir ses achats un par un décourage. L'utilisateur photographie son ticket de caisse ; Kadi en lit les lignes, retrouve les produits du catalogue et, s'il l'accepte, en tire des relevés de prix fiables pour F2. Ses tickets deviennent un historique d'achats, d'où il refait une liste en un clic.
+
+**L'algorithme, simplement.**
+
+1. *Lire* le ticket ligne par ligne avec une machine à états (en-tête, articles, total, pied) : une ligne « 2 x 1,05 » n'a de sens qu'après un article, une remise s'applique à l'article précédent.
+2. *Corriger par le total* : si la somme des articles diffère du total imprimé, Kadi essaie les confusions courantes de l'OCR (virgule manquante, O lu à la place de 0, S à la place de 5) sur une ligne à la fois, et ne retient une correction que si elle est la seule à retomber sur le total.
+3. *Noter la ressemblance* entre un libellé et chaque candidat présélectionné par F1 : 0,6 × nom (Dice) + 0,3 × marque + 0,1 × format, en ne comptant que les critères imprimés sur le ticket.
+4. *Choisir* le meilleur candidat de chaque article : au-dessus de 0,90, rapprochement automatique ; entre 0,70 et 0,90, proposition à l'administrateur ; en dessous, article inconnu, que l'utilisateur peut garder comme besoin personnel.
+
+**Exemple.** « COCA ZERO 15L 185 » : la virgule manque. Le total imprimé vaut 5,25 € et la somme lue 188,40 € ; seule la lecture 1,85 € fait retomber la somme sur le total, et elle est retenue. « FARINE T45 1KG », sans marque, face à « Farine de blé T45 1 kg » : le nom et le format suffisent à passer le seuil de validation.
+
+**Pourquoi ce choix.** L'algorithme hongrois calcule l'affectation globale optimale en O(n³), mais il n'aide que si deux articles se disputent un produit, et il interdirait deux lignes sur le même produit, ce qui peut être juste. Le choix glouton coûte O(n × k) pour k candidats par article et donne la bonne réponse locale. Corriger deux lignes à la fois multiplierait les fausses corrections : on s'en tient à une.
+
+**Couches.**
+
+- **BD** : `V5__import_tickets.sql` (tickets, lignes et leurs états, correspondances de libellés, propositions de produits), `V7__ticket_sans_magasin.sql` ; `V8__listes_multiples.sql` pour les listes.
+- **Back** : module `ticket` (domaine en Java pur, OCR Tesseract derrière un port), extension du module `catalogue` pour les listes.
+- **API** : import (`POST /api/v1/tickets`, `409` pour un doublon, `422` pour un ticket illisible), historique, articles inconnus gardés comme besoins personnels, listes (`/api/v1/listes`).
+- **Front** : import, historique et détail d'un ticket, liste créée depuis un ticket (nouvelle ou existante), « Mes listes » et checklist.
+
+**Limites.** L'OCR lit mal une photo floue ou de travers. La correction ne traite qu'une ligne erronée. La validation des rapprochements par l'administrateur n'est pas livrée : l'écran existe sur des données d'exemple, et un libellé validé n'est pas encore mémorisé pour l'enseigne.
+
+**Part IA / part humaine.** Valeurs déclarées dans `doc/part-ia/F4-import-tickets.json`. Le domaine algorithmique a été écrit à la main ; l'IA a relu le choix glouton face à l'algorithme hongrois, et a écrit les corrections issues de la revue. Le bas niveau tient tous ses plafonds. Deux objectifs du haut niveau ne sont pas tenus, et c'est déclaré : **Conception** (35 % pour 30 %) et **Algorithmique** (35 % pour 30 %).
+
+![](part-ia/F4-import-tickets.svg){.araignee}
+
+# Tests de la v0.2.0 {#tests-v020}
+
+| Module | Feature | Tests |
+|---|---|---|
+| `catalogue` | F1, dont 8 pour les listes multiples | 160 |
+| `prix` | F2, dont les tests de l'import des positions de F3 | 79 |
+| `comparaison` | F3 | 32 |
+| `ticket` | F4 | 44 |
+| Commun | architecture (ArchUnit), configuration, API | 10 |
+| **Total** | | **325** |
+
+**Ce que les tests prouvent.**
+
+- *F3* : sur 2 000 jeux de magasins aléatoires (jqwik), le front par tri et balayage est identique à celui de la comparaison de toutes les paires, et chaque témoin domine le magasin qu'il écarte. Couverture du module : 98 % des lignes.
+- *F4* : la machine à états rattache quantités et remises au bon article ; la correction par le total retrouve un prix mal lu ; le choix glouton garde le meilleur candidat et départage une égalité toujours de la même façon. Les défauts relevés en revue ont chacun un test qui échouait avant la correction.
+- *Listes* : la liste principale ne s'archive ni ne se supprime, une liste archivée ne se modifie plus, et un utilisateur ne voit jamais les listes d'un autre (`404`).
+
+**Ce qui n'est pas encore testé.** La propriété « le choix glouton ne dépend pas de l'ordre des candidats » (jqwik) et les seuils de F4 exactement aux bornes. Le test de lecture d'une photo réelle ne tourne que si le modèle Tesseract `fra` est installé.
+
 # Annexes {.partie}
 
 # Annexe : historique des versions {#annexe-versions}
@@ -290,6 +386,7 @@ Le total de F2 (74) est plus grand que la somme des lignes (61), car un test par
 | dossier v0.1.2 | 20 octobre 2026 | documentation | Dossier de lancement (rendu R1), sans code applicatif. |
 | v0.1.0 | 1er décembre 2026 | features | F1 (Assia) et F2 (Adam) livrées ; F3 (Amal) reportée. Page de projet GitHub Pages et release automatique à chaque tag. Voir la [livraison v0.1.0](#livraison-v010). |
 | v0.1.1 | 8 décembre 2026 | documentation | Corrections après la revue de v0.1.0 : nouveaux intitulés de F1 et F2, plusieurs listes par utilisateur prévues, F3 et F6 recadrées, features repartagées après le départ d'Amal (les siennes restent en grisé), force brute assumée quand elle suffit, algorithmes expliqués avec un exemple, diagrammes UML, section tests, Definition of Done reprise dans le modèle de pull request. |
+| v0.2.0 | 15 décembre 2026 | features | F3 (Adam) et F4 (Assia) livrées ; plusieurs listes par utilisateur (extension de F1). Voir la [livraison v0.2.0](#livraison-v020). |
 
 Une **feature** ou une version **mineure fonctionnelle** (amélioration, optimisation, refactoring) a sa propre section dans ce dossier ; une version **très mineure** (documentation, outillage) n'apparaît qu'ici. Les notes de chaque version sont aussi dans `doc/releases/`.
 
