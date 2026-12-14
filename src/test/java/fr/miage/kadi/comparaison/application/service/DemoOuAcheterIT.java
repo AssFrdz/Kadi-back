@@ -54,4 +54,20 @@ class DemoOuAcheterIT {
                 "Intermarché Colombes (démonstration) < Auchan Gennevilliers (démonstration)",
                 "Netto Saint-Ouen (démonstration) < Auchan Gennevilliers (démonstration)");
     }
+
+    @Test
+    void recharger_la_demo_redate_les_releves_deja_presents() {
+        ResourceDatabasePopulator demo = new ResourceDatabasePopulator(new ClassPathResource("db/demo/R__donnees_demo.sql"));
+        demo.execute(dataSource);
+        // la démo a été chargée il y a 400 jours : ses relevés sont sortis de la fenêtre de 180 jours de F2
+        jdbc.update("UPDATE releve_de_prix SET releve_le = releve_le - INTERVAL '400 days' WHERE source = 'DEMO'");
+
+        demo.execute(dataSource);
+
+        // le plus vieux relevé de la démo a 200 jours (le café « trop ancien » de F2) : aucun ne doit avoir gardé ses 400 jours
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM releve_de_prix WHERE source = 'DEMO' AND releve_le < now() - INTERVAL '365 days'",
+                Integer.class)).isZero();
+        long lessive = jdbc.queryForObject("SELECT id FROM produit WHERE code_barres = '2000000000053'", Long.class);
+        assertThat(ouAcheter.trouver(new DemandeOuAcheter(lessive, new Position(48.904, 2.306), 5, null)).retenues()).hasSize(3);
+    }
 }

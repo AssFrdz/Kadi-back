@@ -1,5 +1,9 @@
 -- Catalogue de démonstration, chargé uniquement par le profil demo.
 -- Migration répétable : elle doit rester idempotente (ON CONFLICT DO NOTHING...).
+-- Les relevés sont datés par rapport à aujourd'hui (now() - n jours) : à chaque chargement, ceux déjà présents sont
+-- redatés (ON CONFLICT ... DO UPDATE), sinon ils sortiraient de la fenêtre de 180 jours de F2 et la démo serait vide.
+-- Le marqueur ci-dessous change à chaque démarrage : Flyway voit un nouveau contenu et rejoue donc le script à chaque fois.
+-- Chargement du ${flyway:timestamp}
 -- Les codes-barres commençant par 200 sont réservés à un usage interne : ils ne désignent aucun vrai produit.
 -- Chaque feature ajoute sa section à la suite, avec sa propre plage de codes.
 
@@ -105,7 +109,7 @@ FROM (VALUES
 ) AS r (code_barres, magasin, prix, age, preuve, contributeur, promotion, reference)
 JOIN produit p ON p.code_barres = r.code_barres
 JOIN magasin m ON m.nom = r.magasin
-ON CONFLICT (source, reference_externe) DO NOTHING;
+ON CONFLICT (source, reference_externe) DO UPDATE SET releve_le = EXCLUDED.releve_le;
 
 -- ---------------------------------------------------------------------------
 -- F3 · Où acheter ce produit (Adam) — code 2000000000053 (doc/features/v0.2.0-F3-ou-acheter.md)
@@ -174,4 +178,4 @@ FROM (VALUES
 CROSS JOIN LATERAL generate_series(1, r.temoins) AS jour
 JOIN produit p ON p.code_barres = '2000000000053'
 JOIN magasin m ON m.nom = r.magasin
-ON CONFLICT (source, reference_externe) DO NOTHING;
+ON CONFLICT (source, reference_externe) DO UPDATE SET releve_le = EXCLUDED.releve_le;
