@@ -1,2 +1,2 @@
-/** Entités et dépôts JPA, implémentation des ports de sortie. */
+/** Implémentation des ports de sortie sur PostgreSQL, en SQL direct (JDBC). */
 package fr.miage.kadi.comparaison.adapter.out.persistence;
