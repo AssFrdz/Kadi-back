@@ -113,8 +113,10 @@ ON CONFLICT (source, reference_externe) DO NOTHING;
 -- Les positions sont placées autour de Karim, à Clichy (latitude 48.9040, longitude 2.3060), aux distances de la fiche.
 -- Les prix réels d'Open Prices autour de Clichy sont trop anciens pour F2 (fenêtre de 180 jours) : voir le bilan de F3.
 -- Essai : GET /api/v1/produits/{id de la lessive}/ou-acheter?latitude=48.904&longitude=2.306
+--   → 12 magasins dans le rayon de 5 km, comme dans le dossier ; Aldi est en dehors.
 --   → gardés : Carrefour City (le plus proche), Leclerc (prix sûr), Auchan (le moins cher) ;
---     écartés avec leur témoin : Franprix, Monoprix, les deux Lidl, Intermarché ; Aldi est hors du rayon de 5 km.
+--     les 9 autres sont écartés avec leur témoin : Franprix, Casino, Monoprix, Carrefour Market, Lidl Clichy,
+--     Lidl Gennevilliers, Super U, Intermarché, Netto.
 -- ---------------------------------------------------------------------------
 
 INSERT INTO produit (libelle, code_barres) VALUES ('Lessive liquide 2 L (démonstration)', '2000000000053')
@@ -122,7 +124,8 @@ ON CONFLICT (code_barres) DO NOTHING;
 
 INSERT INTO enseigne (nom) VALUES
     ('Carrefour City (démonstration)'), ('Franprix (démonstration)'), ('Monoprix (démonstration)'),
-    ('Lidl (démonstration)'), ('Auchan (démonstration)'), ('Intermarché (démonstration)'), ('Aldi (démonstration)')
+    ('Lidl (démonstration)'), ('Auchan (démonstration)'), ('Intermarché (démonstration)'), ('Aldi (démonstration)'),
+    ('Casino Shop (démonstration)'), ('Carrefour Market (démonstration)'), ('Super U (démonstration)'), ('Netto (démonstration)')
 ON CONFLICT (nom) DO NOTHING;
 
 -- Le Leclerc Clichy de F2 reçoit une position ; les autres magasins sont créés avec la leur.
@@ -134,10 +137,14 @@ SELECT e.id, m.nom, m.latitude, m.longitude
 FROM (VALUES
     ('Carrefour City (démonstration)', 'Carrefour City Clichy (démonstration)',  48.908129, 2.311271),  -- 0,6 km
     ('Franprix (démonstration)',       'Franprix Clichy (démonstration)',        48.896403, 2.310207),  -- 0,9 km
+    ('Casino Shop (démonstration)',    'Casino Shop Clichy (démonstration)',     48.900308, 2.290573),  -- 1,2 km
     ('Monoprix (démonstration)',       'Monoprix Levallois (démonstration)',     48.884585, 2.295250),  -- 2,3 km
+    ('Carrefour Market (démonstration)', 'Carrefour Market Levallois (démonstration)', 48.881182, 2.293371),  -- 2,7 km
     ('Lidl (démonstration)',           'Lidl Clichy (démonstration)',            48.899164, 2.347722),  -- 3,1 km
     ('Lidl (démonstration)',           'Lidl Gennevilliers (démonstration)',     48.935848, 2.297457),  -- 3,6 km, sans relevé
+    ('Super U (démonstration)',        'Super U Asnières (démonstration)',       48.921528, 2.259774),  -- 3,9 km
     ('Auchan (démonstration)',         'Auchan Gennevilliers (démonstration)',   48.939454, 2.325631),  -- 4,2 km
+    ('Netto (démonstration)',          'Netto Saint-Ouen (démonstration)',       48.924222, 2.359340),  -- 4,5 km
     ('Intermarché (démonstration)',    'Intermarché Colombes (démonstration)',   48.889252, 2.244358),  -- 4,8 km
     ('Aldi (démonstration)',           'Aldi Saint-Ouen (démonstration)',        48.869355, 2.368814)   -- 6,0 km
 ) AS m (enseigne, nom, latitude, longitude)
@@ -153,10 +160,14 @@ SELECT p.id, m.id, r.prix, now() - make_interval(days => jour), 'DEMO', 'ETIQUET
 FROM (VALUES
     ('Carrefour City Clichy (démonstration)', 'A', 13.40, 3),
     ('Franprix Clichy (démonstration)',       'B', 13.90, 1),
+    ('Casino Shop Clichy (démonstration)',    'I', 13.95, 1),
     ('Leclerc Clichy (démonstration)',        'C', 12.60, 5),
     ('Monoprix Levallois (démonstration)',    'D', 14.20, 5),
+    ('Carrefour Market Levallois (démonstration)', 'J', 13.10, 3),
     ('Lidl Clichy (démonstration)',           'E', 12.80, 1),
+    ('Super U Asnières (démonstration)',      'K', 12.90, 3),
     ('Auchan Gennevilliers (démonstration)',  'F', 11.95, 3),
+    ('Netto Saint-Ouen (démonstration)',      'L', 12.20, 1),
     ('Intermarché Colombes (démonstration)',  'G', 12.60, 3),
     ('Aldi Saint-Ouen (démonstration)',       'H', 10.50, 5)
 ) AS r (magasin, cle, prix, temoins)

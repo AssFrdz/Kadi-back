@@ -31,7 +31,7 @@ class DemoOuAcheterIT {
     private DataSource dataSource;
 
     @Test
-    void la_demo_garde_le_plus_proche_le_prix_sur_et_le_moins_cher() {
+    void la_demo_garde_trois_magasins_sur_douze_le_plus_proche_le_prix_sur_et_le_moins_cher() {
         // chargé deux fois : le script doit rester idempotent
         new ResourceDatabasePopulator(new ClassPathResource("db/demo/R__donnees_demo.sql"),
                 new ClassPathResource("db/demo/R__donnees_demo.sql")).execute(dataSource);
@@ -45,9 +45,13 @@ class DemoOuAcheterIT {
                 .containsExactly(Confiance.MOYENNE, Confiance.ELEVEE, Confiance.MOYENNE);
         assertThat(resultat.ecartees()).extracting(e -> e.offre().magasin() + " < " + e.temoin().magasin()).containsExactlyInAnyOrder(
                 "Franprix Clichy (démonstration) < Carrefour City Clichy (démonstration)",
+                "Casino Shop Clichy (démonstration) < Carrefour City Clichy (démonstration)",
                 "Monoprix Levallois (démonstration) < Leclerc Clichy (démonstration)",
+                "Carrefour Market Levallois (démonstration) < Leclerc Clichy (démonstration)",
                 "Lidl Clichy (démonstration) < Leclerc Clichy (démonstration)",
                 "Lidl Gennevilliers (démonstration) < Leclerc Clichy (démonstration)",
-                "Intermarché Colombes (démonstration) < Auchan Gennevilliers (démonstration)");
+                "Super U Asnières (démonstration) < Leclerc Clichy (démonstration)",
+                "Intermarché Colombes (démonstration) < Auchan Gennevilliers (démonstration)",
+                "Netto Saint-Ouen (démonstration) < Auchan Gennevilliers (démonstration)");
     }
 }
