@@ -35,15 +35,20 @@ Closes #
 ### Description des modifications
 <!-- Résumé de ce qui a été implémenté et lien vers la fiche de la feature. -->
 
-## Checklist (dans l'ordre de la démarche)
-<!-- Indiquer « sans objet » et justifier dans la description lorsqu'un point ne s'applique pas. -->
-- [ ] Fiche `doc/features/...` validée par un autre membre
-- [ ] Migration Flyway ajoutée si nécessaire, sans modifier une migration existante
-- [ ] Domaine en Java pur, ports et services sans Spring, adaptateurs ; ArchUnit vert
-- [ ] Tests : algorithme (cas limites, propriétés), services et intégration ; `./gradlew build` vert
-- [ ] Endpoints REST documentés et visibles dans Swagger UI ; erreurs `problem+json`
-- [ ] Front : scénario du dossier jouable de bout en bout
-- [ ] Jeu de démonstration (`db/demo`) mis à jour si nécessaire
+## Definition of Done (dossier, section 06)
+<!-- Cocher chaque point. Un point qui ne s'applique pas est marqué « sans objet », avec la raison dans la description.
+     La PR n'est fusionnée que lorsque toutes les cases sont cochées. -->
+- [ ] 1. La fiche de feature a été validée par un autre membre avant l'écriture du code
+- [ ] 2. Chaque critère d'acceptation de la fiche est couvert par au moins un test qui porte son nom
+- [ ] 3. Une migration Flyway est ajoutée si le schéma change ; aucune migration déjà livrée n'est modifiée
+- [ ] 4. Le domaine est en Java pur, les ports et services n'utilisent pas Spring, et les règles ArchUnit passent
+- [ ] 5. L'algorithme est testé sur ses cas limites et comparé à la solution par force brute (tests de propriétés)
+- [ ] 6. `./gradlew build` passe en local et dans l'intégration continue : tests unitaires, d'intégration sur PostgreSQL et d'API
+- [ ] 7. Les endpoints REST sont documentés dans Swagger UI et leurs erreurs suivent le format `problem+json`
+- [ ] 8. Le scénario du dossier se joue de bout en bout dans le front
+- [ ] 9. Le jeu de démonstration (`db/demo`) est à jour si la feature en a besoin
+- [ ] 10. La fiche est complétée (bilan, nombre de tests par type, part IA et son araignée) et le dossier se compile (`make -C doc`)
+- [ ] 11. La pull request est relue et approuvée par un autre membre, et aucun défaut bloquant connu ne reste ouvert
 
 ## Tests réalisés
 <!-- Commandes, résultats, vérifications manuelles et éventuelles limites.

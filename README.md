@@ -16,9 +16,12 @@ API REST de Kadi. Le front est dans [Kadi-front](https://github.com/AssFrdz/Kadi
 
 | Version | Feature | Responsable | Algorithmes | Fiche |
 |---|---|---|---|---|
-| v0.1.0 | Construire ma liste | Assia | normalisation, trigrammes `pg_trgm`, similarité de Dice | [F1](doc/features/v0.1.0-F1-construire-ma-liste.md) |
-| v0.1.0 | Prix fiable | Adam | médiane pondérée par sélection rapide, MAD et score z robuste, taille effective de Kish | [F2](doc/features/v0.1.0-F2-prix-fiable.md) |
-| prévue en v0.1.0, non livrée | Où acheter ce produit | Amal | front de Pareto, algorithme de Kung | à venir |
+| v0.1.0 | Construction et gestion d'une liste et d'un catalogue de produits | Assia | normalisation, trigrammes `pg_trgm`, similarité de Dice | [F1](doc/features/v0.1.0-F1-construire-ma-liste.md) |
+| v0.1.0 | Algorithme de recherche fiable de prix | Adam | médiane pondérée par sélection rapide, MAD et score z robuste, taille effective de Kish | [F2](doc/features/v0.1.0-F2-prix-fiable.md) |
+| v0.2.0 | Où acheter ce produit | Adam (reprise d'Amal) | front de Pareto par tri puis balayage, distance à vol d'oiseau | [F3](doc/features/v0.2.0-F3-ou-acheter.md) |
+| v0.2.0 | Import de tickets (et plusieurs listes par utilisateur) | Assia | machine à états, correction par le total, similarité de Dice, choix glouton | [F4](doc/features/v0.2.0-F4-import-tickets.md) |
+
+Amal a quitté le projet : nous nous sommes repartagé les features en cours de route. Adam reprend F3 à la place de F5, reportée ; F6 et F9 ne sont pas attribuées pour l'instant. Le dossier garde les features d'Amal au plan, en grisé, par traçabilité.
 
 | Couche | Technologie |
 |---|---|
@@ -80,13 +83,16 @@ Un module par domaine fonctionnel, un responsable par module. Chacun reste dans 
 
 | Module | Responsable | v0.1.0 | v0.2.0 |
 |---|---|---|---|
-| `catalogue` | Amal | Catalogue et rapprochement | Historique et réduflation |
-| `prix` | Adam | Relevés de prix et prix unitaire | Vérification des promotions |
-| `comparaison` | Assia | Comparateur | Panier optimisé |
+| `catalogue` | Assia | F1 : catalogue, recherche et liste | plusieurs listes par utilisateur (extension de F1) |
+| `prix` | Adam | F2 : prix fiable | positions des magasins à l'import Open Prices (pour F3) ; ~~vérification des promotions~~ reportée |
+| `comparaison` | Adam (reprise d'Amal) | — | F3 : où acheter ce produit |
+| `ticket` | Assia | — | F4 : import de tickets |
 
 Les features de v1.0.0 (inflation personnelle, budget, alternatives) décideront si elles rejoignent un module existant ou en créent un.
 
 **Migrations réservées pour v0.1.0**, afin d'éviter que deux branches prennent le même numéro : `V4` Assia. Adam a pris `V2` pour F2 ; `V3` reste à Amal.
+
+**Migrations de v0.2.0** : `V5__import_tickets.sql`, `V7__ticket_sans_magasin.sql` et `V8__listes_multiples.sql` Assia (F4), `V6__positions_magasins.sql` Adam (F3, reprise d'Amal). `V3` n'est pas utilisée.
 
 La migration `V4__comptes_utilisateur.sql` regroupe tout le schéma de F1 : comptes (utilisateurs simulés) et jetons, catalogue (marque, format, catégorie, provenance Open Food Facts, type `PRECIS` ou `GENERIQUE` et nature `SOLIDE`, `LIQUIDE` ou `UNITAIRE` des besoins génériques) et liste personnelle (`besoin_personnalise`, `liste_courses`, `ligne_liste`). Elle remplace l'ancienne V4 et la V5 temporaire, qui n'avaient jamais été poussées. **Une base locale qui avait appliqué ces anciennes versions doit être sauvegardée puis recréée** (voir « Recréer sa base locale » ci-dessous) : Flyway refuserait sinon de démarrer (checksum V4 différent, V5 inconnue). Elle crée aussi la colonne `nom_affiche` et les trois profils simulés ; les colonnes d'authentification (mot de passe, email vérifié, jetons) ne servent plus depuis le passage à l'utilisateur simulé.
 
@@ -252,8 +258,8 @@ Une livraison passe par une **PR de release** de `develop` vers `main`, relue, p
 
 ```bash
 git switch main && git pull
-git tag -a v0.1.0 -m "Livraison v0.1.0"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "Livraison v0.2.0"
+git push origin v0.2.0
 ```
 
 Le tag déclenche le workflow « Release » : il construit le jar avec la version du tag (`-PversionLivraison`), lance les tests, compile le dossier, puis publie la release GitHub avec en pièces jointes le jar et `dossier.pdf`, et les notes de `doc/releases/<tag>.md`. GitHub y ajoute le code source de la version en `.zip` et `.tar.gz`. Un tag avec tiret (`v0.2.0-SNAPSHOT`) est publié comme pré-version.

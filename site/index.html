@@ -45,42 +45,55 @@
       <div class="grille">
         <article class="carte livree">
           <p class="etat">Livrée</p>
-          <h4>F1 · Construire ma liste</h4>
+          <h4>F1 · Construction et gestion d'une liste et d'un catalogue de produits</h4>
           <p>Chercher un produit comme on l'écrit, même avec une faute (« yaort »), choisir entre un besoin générique et un produit précis, et retrouver sa liste d'une session à l'autre. Les besoins personnels sont modérés par un administrateur.</p>
           <p class="algo">Normalisation, trigrammes <code>pg_trgm</code>, similarité de Dice</p>
           <p class="auteur">Assia FERRADJ</p>
         </article>
         <article class="carte livree">
           <p class="etat">Livrée</p>
-          <h4>F2 · Prix fiable</h4>
+          <h4>F2 · Algorithme de recherche fiable de prix</h4>
           <p>Un prix de référence qu'une faute de frappe ne peut pas fausser, avec sa confiance et les relevés retenus ou écartés. Une saisie inhabituelle (0,10 € au lieu de 1,10 €) est signalée avant d'être enregistrée.</p>
           <p class="algo">Médiane pondérée par sélection rapide, MAD, score z robuste, taille effective de Kish</p>
           <p class="auteur">Adam BENDJEBBAR</p>
         </article>
-        <article class="carte">
-          <p class="etat">Non livrée en v0.1.0</p>
+        <article class="carte retiree">
+          <p class="etat">Reportée en v0.2.0, reprise par Adam</p>
           <h4>F3 · Où acheter ce produit</h4>
           <p>Ne garder que les magasins qui valent le coup : le moins cher, le plus proche, le prix le plus sûr, et dire pourquoi chaque autre magasin est écarté.</p>
-          <p class="algo">Front de Pareto, algorithme de Kung en O(n log n)</p>
+          <p class="algo">Front de Pareto sur le prix, la distance à vol d'oiseau et la confiance</p>
           <p class="auteur">Amal BENATALLAH</p>
         </article>
       </div>
 
-      <h3 class="jalon">v0.2.0 · 8 décembre 2026 · prévues</h3>
+      <p class="note-repartition">Amal a quitté le projet : nous nous sommes repartagé les features en cours de route. Ses features restent ici, en grisé, par traçabilité.</p>
+
+      <h3 class="jalon">v0.2.0 · 15 décembre 2026</h3>
       <div class="grille">
-        <article class="carte prevue">
+        <article class="carte livree">
+          <p class="etat">Livrée</p>
+          <h4>F3 · Où acheter ce produit</h4>
+          <p>Autour de soi, ne garder que les magasins qui valent le coup sur le prix, la distance et la confiance du prix, chiffrer le compromis (économie, détour, gain net après le trajet) et dire pourquoi chaque autre magasin est écarté.</p>
+          <p class="algo">Front de Pareto par tri puis balayage, distance à vol d'oiseau (haversine)</p>
+          <p class="auteur">Adam BENDJEBBAR (reprise d'Amal)</p>
+        </article>
+        <article class="carte livree">
+          <p class="etat">Livrée</p>
           <h4>F4 · Import de tickets</h4>
-          <p class="algo">Machine à états, algorithme hongrois</p>
+          <p>Photographier son ticket : Kadi en lit les lignes, corrige un prix mal lu grâce au total, retrouve les produits du catalogue et en tire des prix fiables. L'historique d'achats permet de refaire une liste, parmi plusieurs listes à cocher.</p>
+          <p class="algo">Machine à états, correction par le total, similarité de Dice, choix glouton</p>
           <p class="auteur">Assia FERRADJ</p>
         </article>
-        <article class="carte prevue">
+        <article class="carte retiree">
+          <p class="etat">Reportée</p>
           <h4>F5 · Vérification des promotions</h4>
-          <p class="algo">Minimum glissant sur 30 jours par file monotone</p>
+          <p class="algo">Adam a repris F3</p>
           <p class="auteur">Adam BENDJEBBAR</p>
         </article>
-        <article class="carte prevue">
+        <article class="carte retiree">
+          <p class="etat">Non attribuée</p>
           <h4>F6 · Optimiser ma liste</h4>
-          <p class="algo">Held–Karp, front coût / temps</p>
+          <p class="algo">Au plus deux magasins, toutes les combinaisons essayées</p>
           <p class="auteur">Amal BENATALLAH</p>
         </article>
       </div>
@@ -97,7 +110,7 @@
           <p class="algo">Médiane glissante, CUSUM, hystérésis</p>
           <p class="auteur">Adam BENDJEBBAR</p>
         </article>
-        <article class="carte prevue">
+        <article class="carte prevue retiree">
           <h4>F9 · Alternatives</h4>
           <p class="algo">Sac à dos à choix multiples</p>
           <p class="auteur">Amal BENATALLAH</p>
@@ -108,14 +121,14 @@
     <section>
       <h2>Architecture</h2>
       <p class="schema">Front Angular → API REST <code>/api/v1</code> (Spring Boot 4, OpenAPI) → back Java 21 en architecture hexagonale → PostgreSQL 17 (<code>pg_trgm</code>, migrations Flyway)</p>
-      <p>Le back est découpé en un module par domaine fonctionnel (<code>catalogue</code>, <code>prix</code>, <code>comparaison</code>). Les règles de dépendance de l'architecture hexagonale sont vérifiées par ArchUnit à chaque build. Les algorithmes sont testés par des tests de propriétés (jqwik) face à un oracle, et les tests d'intégration tournent sur un vrai PostgreSQL (Testcontainers). Chaque tag publie automatiquement une release avec le jar et le dossier.</p>
+      <p>Le back est découpé en un module par domaine fonctionnel (<code>catalogue</code>, <code>prix</code>, <code>comparaison</code>, <code>ticket</code>). Les règles de dépendance de l'architecture hexagonale sont vérifiées par ArchUnit à chaque build. Les algorithmes sont testés par des tests de propriétés (jqwik) face à un oracle, et les tests d'intégration tournent sur un vrai PostgreSQL (Testcontainers). Chaque tag publie automatiquement une release avec le jar et le dossier.</p>
       <p>Les données viennent de sources ouvertes : fiches produits <a href="https://world.openfoodfacts.org/">Open Food Facts</a> et relevés de prix <a href="https://prices.openfoodfacts.org/">Open Prices</a>.</p>
     </section>
 
     <section>
       <h2>Équipe</h2>
       <ul class="equipe">
-        <li><strong>Amal BENATALLAH</strong><span>L'optimisation de la décision d'achat</span></li>
+        <li class="retiree" style="opacity:.45"><strong>Amal BENATALLAH</strong><span>L'optimisation de la décision d'achat · a quitté le projet</span></li>
         <li><strong>Adam BENDJEBBAR</strong><span>Le juste prix</span></li>
         <li><strong>Assia FERRADJ</strong><span>La donnée d'achat et son histoire</span></li>
       </ul>
@@ -130,12 +143,20 @@
           <figcaption>Dossier de lancement</figcaption>
         </figure>
         <figure>
-          <img src="part-ia/F1-construire-ma-liste.svg" alt="Graphe en araignée de la part IA pour F1 Construire ma liste">
-          <figcaption>F1 · Construire ma liste</figcaption>
+          <img src="part-ia/F1-construire-ma-liste.svg" alt="Graphe en araignée de la part IA pour F1 Construction et gestion d'une liste et d'un catalogue de produits">
+          <figcaption>F1 · Construction et gestion d'une liste et d'un catalogue de produits</figcaption>
         </figure>
         <figure>
-          <img src="part-ia/F2-prix-fiable.svg" alt="Graphe en araignée de la part IA pour F2 Prix fiable">
-          <figcaption>F2 · Prix fiable</figcaption>
+          <img src="part-ia/F2-prix-fiable.svg" alt="Graphe en araignée de la part IA pour F2 Algorithme de recherche fiable de prix">
+          <figcaption>F2 · Algorithme de recherche fiable de prix</figcaption>
+        </figure>
+        <figure>
+          <img src="part-ia/F3-ou-acheter.svg" alt="Graphe en araignée de la part IA pour F3 Où acheter ce produit">
+          <figcaption>F3 · Où acheter ce produit</figcaption>
+        </figure>
+        <figure>
+          <img src="part-ia/F4-import-tickets.svg" alt="Graphe en araignée de la part IA pour F4 Import de tickets">
+          <figcaption>F4 · Import de tickets</figcaption>
         </figure>
       </div>
     </section>

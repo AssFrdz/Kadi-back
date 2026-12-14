@@ -6,7 +6,10 @@ PANDOC_OPTS = --standalone --css=style.css --pdf-engine=weasyprint -V document-c
 # une araignée « part IA / part humaine » par livrable (part-ia/*.json)
 PARTIES = $(wildcard part-ia/*.json)
 
-dossier.pdf: dossier.md style.css part-ia.png $(PARTIES:.json=.svg)
+# diagrammes dessinés à la main en SVG (architecture, UML, circuit d'une feature)
+DIAGRAMMES = $(wildcard diagrammes/*.svg)
+
+dossier.pdf: dossier.md style.css part-ia.png $(PARTIES:.json=.svg) $(DIAGRAMMES)
 	pandoc dossier.md -o $@ $(PANDOC_OPTS)
 
 # graphe en araignée, généré depuis un fichier JSON

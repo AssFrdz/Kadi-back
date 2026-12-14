@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" font-family="'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#2f4a3b">
+<defs>
+  <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#0c3d26"/>
+  </marker>
+</defs>
+
+<!-- Front -->
+<rect x="8" y="88" width="132" height="118" rx="8" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="74" y="106" text-anchor="middle" font-weight="700" font-size="10" fill="#0c3d26">Front</text>
+<text x="74" y="122" text-anchor="middle">Angular, TypeScript</text>
+<text x="74" y="135" text-anchor="middle">web mobile installable</text>
+<line x1="20" y1="145" x2="128" y2="145" stroke="#d9d2bf"/>
+<text x="74" y="159" text-anchor="middle" fill="#51675a">scan du code-barres</text>
+<text x="74" y="172" text-anchor="middle" fill="#51675a">lecture du ticket dans</text>
+<text x="74" y="185" text-anchor="middle" fill="#51675a">le navigateur (la photo</text>
+<text x="74" y="198" text-anchor="middle" fill="#51675a">ne quitte pas le téléphone)</text>
+
+<!-- Front -> Back -->
+<line x1="140" y1="66" x2="186" y2="66" stroke="#0c3d26" stroke-width="1.2" marker-end="url(#fleche)"/>
+<path d="M100,88 L100,66 L140,66" fill="none" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="140" y="58" text-anchor="middle" font-size="7.5" fill="#51675a">HTTP / JSON</text>
+
+<!-- Back -->
+<rect x="188" y="14" width="372" height="274" rx="10" fill="#ffffff" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="374" y="31" text-anchor="middle" font-weight="700" font-size="10" fill="#0c3d26">Back · Java 21, Spring Boot 4, architecture hexagonale</text>
+
+<rect x="200" y="42" width="348" height="38" rx="5" fill="#dcefd5" stroke="#1e6e41"/>
+<text x="374" y="57" text-anchor="middle" font-weight="600" fill="#0c3d26">Adaptateurs d'entrée : API REST /api/v1</text>
+<text x="374" y="71" text-anchor="middle" fill="#51675a">contrôleurs, DTO validés, contrat OpenAPI (Swagger UI), erreurs problem+json</text>
+
+<text x="374" y="98" text-anchor="middle" font-weight="600" fill="#0c3d26">Modules métier : domaine en Java pur, ports et services sans Spring</text>
+
+<rect x="200" y="106" width="64" height="76" rx="5" fill="#f5f0e4" stroke="#1e6e41"/>
+<text x="232" y="122" text-anchor="middle" font-weight="700" fill="#0c3d26">catalogue</text>
+<text x="232" y="137" text-anchor="middle">F1</text>
+<text x="232" y="152" text-anchor="middle" font-size="7.5" fill="#51675a">liste, recherche,</text>
+<text x="232" y="163" text-anchor="middle" font-size="7.5" fill="#51675a">modération</text>
+
+<rect x="271" y="106" width="64" height="76" rx="5" fill="#f5f0e4" stroke="#1e6e41"/>
+<text x="303" y="122" text-anchor="middle" font-weight="700" fill="#0c3d26">prix</text>
+<text x="303" y="137" text-anchor="middle">F2, F5</text>
+<text x="303" y="152" text-anchor="middle" font-size="7.5" fill="#51675a">prix de référence,</text>
+<text x="303" y="163" text-anchor="middle" font-size="7.5" fill="#51675a">relevés</text>
+
+<rect x="342" y="106" width="64" height="76" rx="5" fill="#f5f0e4" stroke="#1e6e41"/>
+<text x="374" y="122" text-anchor="middle" font-weight="700" fill="#0c3d26">comparaison</text>
+<text x="374" y="137" text-anchor="middle">F3, F6</text>
+<text x="374" y="152" text-anchor="middle" font-size="7.5" fill="#51675a">magasins,</text>
+<text x="374" y="163" text-anchor="middle" font-size="7.5" fill="#51675a">panier</text>
+
+<rect x="413" y="106" width="64" height="76" rx="5" fill="#ffffff" stroke="#1e6e41" stroke-dasharray="4 3"/>
+<text x="445" y="122" text-anchor="middle" font-weight="700" fill="#0c3d26">ticket</text>
+<text x="445" y="137" text-anchor="middle">F4</text>
+<text x="445" y="152" text-anchor="middle" font-size="7.5" fill="#51675a">import</text>
+<text x="445" y="163" text-anchor="middle" font-size="7.5" fill="#51675a">(v0.2.0)</text>
+
+<rect x="484" y="106" width="64" height="76" rx="5" fill="#f5f0e4" stroke="#1e6e41"/>
+<text x="516" y="122" text-anchor="middle" font-weight="700" fill="#0c3d26">compte</text>
+<text x="516" y="137" text-anchor="middle">transverse</text>
+<text x="516" y="152" text-anchor="middle" font-size="7.5" fill="#51675a">profils</text>
+<text x="516" y="163" text-anchor="middle" font-size="7.5" fill="#51675a">simulés</text>
+
+<rect x="200" y="200" width="348" height="38" rx="5" fill="#dcefd5" stroke="#1e6e41"/>
+<text x="374" y="215" text-anchor="middle" font-weight="600" fill="#0c3d26">Adaptateurs de sortie</text>
+<text x="374" y="229" text-anchor="middle" fill="#51675a">persistance JDBC et JPA, imports Open Prices et Open Food Facts</text>
+
+<text x="374" y="258" text-anchor="middle" font-size="7.5" fill="#51675a">ArchUnit vérifie à chaque build : le domaine n'importe pas Spring,</text>
+<text x="374" y="270" text-anchor="middle" font-size="7.5" fill="#51675a">les modules ne se parlent que par leurs ports.</text>
+
+<!-- Sources ouvertes -->
+<rect x="600" y="34" width="112" height="86" rx="8" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="656" y="52" text-anchor="middle" font-weight="700" font-size="10" fill="#0c3d26">Sources ouvertes</text>
+<text x="656" y="70" text-anchor="middle">Open Prices</text>
+<text x="656" y="84" text-anchor="middle">Open Food Facts</text>
+<text x="656" y="98" text-anchor="middle">Insee</text>
+<text x="656" y="111" text-anchor="middle" font-size="7.5" fill="#51675a">(F7, v1.0.0)</text>
+<path d="M548,208 L578,208 L578,78 L598,78" fill="none" stroke="#0c3d26" stroke-width="1.2" marker-end="url(#fleche)"/>
+
+<!-- Base de données -->
+<path d="M604,176 L604,260 A52,10 0 0 0 708,260 L708,176" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<ellipse cx="656" cy="176" rx="52" ry="10" fill="#dcefd5" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="656" y="204" text-anchor="middle" font-weight="700" font-size="10" fill="#0c3d26">PostgreSQL 17</text>
+<text x="656" y="220" text-anchor="middle">extension pg_trgm</text>
+<text x="656" y="234" text-anchor="middle">schéma versionné</text>
+<text x="656" y="247" text-anchor="middle">par Flyway</text>
+<line x1="548" y1="230" x2="602" y2="230" stroke="#0c3d26" stroke-width="1.2" marker-end="url(#fleche)"/>
+<text x="578" y="243" text-anchor="middle" font-size="7.5" fill="#51675a">SQL</text>
+</svg>

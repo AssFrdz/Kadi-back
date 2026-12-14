@@ -68,6 +68,9 @@ blockquote {
 .carte { padding: 20px; border: 2px solid var(--foret); border-radius: 18px; background: var(--blanc); }
 .carte.livree { box-shadow: 0 6px 0 var(--foret); }
 .carte.prevue { border-style: dashed; background: transparent; }
+/* features d'un membre qui a quitté le projet, gardées par traçabilité */
+.carte.retiree { opacity: .45; filter: grayscale(1); }
+.note-repartition { font-size: 14px; color: var(--encre-douce); }
 .carte p { margin: 0 0 8px; }
 .etat {
   display: inline-block; padding: 2px 10px; border-radius: 999px;
