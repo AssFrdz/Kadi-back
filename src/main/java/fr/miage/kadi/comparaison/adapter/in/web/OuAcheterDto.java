@@ -1,5 +1,6 @@
 package fr.miage.kadi.comparaison.adapter.in.web;
 
+import fr.miage.kadi.comparaison.application.port.in.OffreDAutreUnite;
 import fr.miage.kadi.comparaison.application.port.in.ResultatOuAcheter;
 import fr.miage.kadi.comparaison.domain.model.Compromis;
 import fr.miage.kadi.comparaison.domain.model.Offre;
@@ -7,6 +8,8 @@ import fr.miage.kadi.comparaison.domain.model.OffreEcartee;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 /** La réponse JSON de GET …/ou-acheter : montants en euros, distances en kilomètres. */
 final class OuAcheterDto {
@@ -34,20 +37,33 @@ final class OuAcheterDto {
         }
     }
 
-    /** Un magasin écarté, le magasin qui le bat, et pourquoi en une phrase. */
-    record EcarteReponse(MagasinReponse magasin, MagasinReponse temoin, String raison) {
+    /**
+     * Un magasin écarté et pourquoi, en une phrase. Motif DOMINE : un témoin le bat sur les trois critères.
+     * Motif UNITE_DIFFERENTE : son prix est dans une autre unité, il n'a pas de témoin (null).
+     */
+    record EcarteReponse(MagasinReponse magasin, MagasinReponse temoin, String raison, String motif) {
 
         static EcarteReponse de(OffreEcartee ecartee) {
             return new EcarteReponse(MagasinReponse.de(ecartee.offre()), MagasinReponse.de(ecartee.temoin()),
-                    OuAcheterDto.raison(ecartee.temoin(), ecartee.offre()));
+                    OuAcheterDto.raison(ecartee.temoin(), ecartee.offre()), "DOMINE");
+        }
+
+        static EcarteReponse de(OffreDAutreUnite autre) {
+            return new EcarteReponse(MagasinReponse.de(autre.offre()), null,
+                    "Prix " + UNITES.getOrDefault(autre.unite(), autre.unite()) + " : il ne se compare pas aux prix "
+                            + UNITES.getOrDefault(autre.uniteComparee(), autre.uniteComparee()) + " des autres magasins.",
+                    "UNITE_DIFFERENTE");
         }
     }
+
+    private static final Map<String, String> UNITES = Map.of("PIECE", "à la pièce", "KILOGRAMME", "au kilo", "LITRE", "au litre");
 
     record OuAcheterReponse(List<RetenuReponse> retenus, List<EcarteReponse> ecartes) {
 
         static OuAcheterReponse de(ResultatOuAcheter resultat) {
             return new OuAcheterReponse(resultat.retenues().stream().map(RetenuReponse::de).toList(),
-                    resultat.ecartees().stream().map(EcarteReponse::de).toList());
+                    Stream.concat(resultat.ecartees().stream().map(EcarteReponse::de),
+                            resultat.autreUnite().stream().map(EcarteReponse::de)).toList());
         }
     }
 

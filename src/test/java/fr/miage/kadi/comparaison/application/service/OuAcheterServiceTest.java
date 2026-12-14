@@ -48,15 +48,35 @@ class OuAcheterServiceTest {
     }
 
     @Test
-    void seuls_les_prix_de_l_unite_la_plus_frequente_sont_compares() {
+    void un_prix_dans_une_autre_unite_est_ecarte_avec_son_unite_et_non_oublie() {
         magasin(1, "Lidl", 0.0054, 0, "3.20", "PIECE", Confiance.MOYENNE);
         magasin(2, "Aldi", 0.0162, 0, "3.10", "PIECE", Confiance.MOYENNE);
-        magasin(3, "Marché", 0.0207, 0, "0.90", "KILOGRAMME", Confiance.ELEVEE);
+        magasin(3, "Netto", 0.0180, 0, "3.30", "PIECE", Confiance.FAIBLE);
+        magasin(4, "Casino", 0.0200, 0, "3.50", "PIECE", Confiance.FAIBLE);
+        magasin(5, "Super U", 0.0250, 0, "3.40", "PIECE", Confiance.FAIBLE);
+        magasin(6, "Marché", 0.0207, 0, "0.90", "KILOGRAMME", Confiance.ELEVEE);
 
         ResultatOuAcheter resultat = service.trouver(new DemandeOuAcheter(LESSIVE, KARIM, 5, null));
 
         assertThat(resultat.retenues()).extracting(c -> c.offre().magasin()).containsExactly("Lidl", "Aldi");
         assertThat(resultat.retenues().get(1).gainNetCentimes()).isNull();
+        assertThat(resultat.ecartees()).hasSize(3);
+        assertThat(resultat.autreUnite()).singleElement().satisfies(autre -> {
+            assertThat(autre.offre().magasin()).isEqualTo("Marché");
+            assertThat(autre.unite()).isEqualTo("KILOGRAMME");
+            assertThat(autre.uniteComparee()).isEqualTo("PIECE");
+        });
+    }
+
+    @Test
+    void sans_aucun_prix_dans_le_rayon_toutes_les_listes_sont_vides() {
+        magasin(9, "Sans prix", 0.001, 0, null, null, null);
+
+        ResultatOuAcheter resultat = service.trouver(new DemandeOuAcheter(LESSIVE, KARIM, 5, null));
+
+        assertThat(resultat.retenues()).isEmpty();
+        assertThat(resultat.ecartees()).isEmpty();
+        assertThat(resultat.autreUnite()).isEmpty();
     }
 
     @Test

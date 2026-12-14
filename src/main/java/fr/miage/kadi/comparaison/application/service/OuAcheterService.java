@@ -1,6 +1,7 @@
 package fr.miage.kadi.comparaison.application.service;
 
 import fr.miage.kadi.comparaison.application.port.in.DemandeOuAcheter;
+import fr.miage.kadi.comparaison.application.port.in.OffreDAutreUnite;
 import fr.miage.kadi.comparaison.application.port.in.ResultatOuAcheter;
 import fr.miage.kadi.comparaison.application.port.in.TrouverOuAcheter;
 import fr.miage.kadi.comparaison.application.port.out.MagasinsProches;
@@ -12,7 +13,6 @@ import fr.miage.kadi.comparaison.domain.exception.ProduitInconnuException;
 import fr.miage.kadi.comparaison.domain.model.FrontDePareto;
 import fr.miage.kadi.comparaison.domain.model.Offre;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -50,8 +50,18 @@ public class OuAcheterService implements TrouverOuAcheter {
                     .computeIfAbsent(connu.unite(), unite -> new ArrayList<>())
                     .add(Offre.de(magasin.id(), magasin.nom(), connu.prixEuros(), distance, connu.confiance())));
         }
-        FrontDePareto front = OuAcheter.frontDePareto(uniteLaPlusFrequente(offresParUnite.values()));
-        return new ResultatOuAcheter(OuAcheter.compromis(front, demande.deplacement()), front.ecartees());
+        String unite = uniteLaPlusFrequente(offresParUnite);
+        if (unite == null) {
+            return new ResultatOuAcheter(List.of(), List.of(), List.of());
+        }
+        FrontDePareto front = OuAcheter.frontDePareto(offresParUnite.getOrDefault(unite, List.of()));
+        List<OffreDAutreUnite> autreUnite = new ArrayList<>();
+        offresParUnite.forEach((autre, offres) -> {
+            if (!autre.equals(unite)) {
+                offres.forEach(offre -> autreUnite.add(new OffreDAutreUnite(offre, autre, unite)));
+            }
+        });
+        return new ResultatOuAcheter(OuAcheter.compromis(front, demande.deplacement()), front.ecartees(), autreUnite);
     }
 
     /** Les magasins du cercle (le port renvoie un carré), du plus proche au plus loin, limités aux 30 premiers. */
@@ -67,8 +77,17 @@ public class OuAcheterService implements TrouverOuAcheter {
     private record MagasinADistance(MagasinSitue magasin, int distance) {
     }
 
-    /** On ne compare que des prix de même unité : celle que donnent le plus de magasins. */
-    private static List<Offre> uniteLaPlusFrequente(Collection<List<Offre>> offresParUnite) {
-        return offresParUnite.stream().max((a, b) -> Integer.compare(a.size(), b.size())).orElse(List.of());
+    /**
+     * On ne compare que des prix de même unité : celle que donnent le plus de magasins (à égalité, la première
+     * dans l'ordre alphabétique, grâce à la TreeMap). Les autres sont rendues à part, avec leur unité.
+     */
+    private static String uniteLaPlusFrequente(Map<String, List<Offre>> offresParUnite) {
+        String laPlusFrequente = null;
+        for (Map.Entry<String, List<Offre>> entree : offresParUnite.entrySet()) {
+            if (laPlusFrequente == null || entree.getValue().size() > offresParUnite.get(laPlusFrequente).size()) {
+                laPlusFrequente = entree.getKey();
+            }
+        }
+        return laPlusFrequente;
     }
 }
