@@ -6,10 +6,10 @@
     { "nom": "Tests", "niveau": "bas", "ia": 70, "plafond": 70 },
     { "nom": "CI/CD", "niveau": "bas", "ia": 90, "plafond": 90 },
     { "nom": "Rédaction", "niveau": "bas", "ia": 70, "plafond": 70 },
-    { "nom": "Débogage", "niveau": "bas", "ia": 70, "plafond": 70 },
-    { "nom": "Validation", "niveau": "haut", "ia": 30, "plafond": 20 },
-    { "nom": "Algorithmique", "niveau": "haut", "ia": 35, "plafond": 30 },
-    { "nom": "Spécification", "niveau": "haut", "ia": 35, "plafond": 40 },
+    { "nom": "Débogage", "niveau": "bas", "ia": 80, "plafond": 90 },
+    { "nom": "Validation", "niveau": "haut", "ia": 30, "plafond": 30 },
+    { "nom": "Algorithmique", "niveau": "haut", "ia": 20, "plafond": 30 },
+    { "nom": "Spécification", "niveau": "haut", "ia": 25, "plafond": 40 },
     { "nom": "Conception", "niveau": "haut", "ia": 20, "plafond": 30 },
     { "nom": "Idéation", "niveau": "haut", "ia": 15, "plafond": 30 }
   ]
