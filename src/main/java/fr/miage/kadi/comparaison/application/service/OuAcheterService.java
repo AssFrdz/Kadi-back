@@ -13,15 +13,20 @@ import fr.miage.kadi.comparaison.domain.model.FrontDePareto;
 import fr.miage.kadi.comparaison.domain.model.Offre;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.TreeMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Construit une offre par magasin du rayon (distance, puis prix et confiance de F2), puis confie le classement
- * à l'algorithme. Pour m magasins : m calculs de prix par F2, puis O(m log m) pour le front.
+ * à l'algorithme. Chaque prix est un calcul complet de F2 : seuls les 30 magasins les plus proches sont interrogés.
+ * Pour m magasins dans le rayon : O(m log m) pour les trier, au plus 30 calculs de prix, puis le front.
  */
 public class OuAcheterService implements TrouverOuAcheter {
+
+    /** Au plus 30 calculs de prix par F2 par recherche, quel que soit le nombre de magasins du rayon. */
+    public static final int MAGASINS_INTERROGES_MAXIMUM = 30;
 
     private final MagasinsProches magasins;
     private final PrixDesMagasins prix;
@@ -38,18 +43,28 @@ public class OuAcheterService implements TrouverOuAcheter {
         }
         // TreeMap : à égalité de fréquence, le choix de l'unité ne dépend pas du hasard
         Map<String, List<Offre>> offresParUnite = new TreeMap<>();
-        for (MagasinSitue magasin : magasins.autourDe(demande.produitId(), demande.position(), demande.rayonKm())) {
-            int distance = OuAcheter.distanceHectometres(demande.position(), magasin.position());
-            // le port renvoie un carré : on ne garde que le cercle du rayon demandé
-            if (distance > demande.rayonKm() * 10) {
-                continue;
-            }
+        for (MagasinADistance proche : lesPlusProches(demande)) {
+            MagasinSitue magasin = proche.magasin();
+            int distance = proche.distance();
             prix.prix(demande.produitId(), magasin.id()).ifPresent((PrixConnu connu) -> offresParUnite
                     .computeIfAbsent(connu.unite(), unite -> new ArrayList<>())
                     .add(Offre.de(magasin.id(), magasin.nom(), connu.prixEuros(), distance, connu.confiance())));
         }
         FrontDePareto front = OuAcheter.frontDePareto(uniteLaPlusFrequente(offresParUnite.values()));
         return new ResultatOuAcheter(OuAcheter.compromis(front, demande.deplacement()), front.ecartees());
+    }
+
+    /** Les magasins du cercle (le port renvoie un carré), du plus proche au plus loin, limités aux 30 premiers. */
+    private List<MagasinADistance> lesPlusProches(DemandeOuAcheter demande) {
+        return magasins.autourDe(demande.produitId(), demande.position(), demande.rayonKm()).stream()
+                .map(magasin -> new MagasinADistance(magasin, OuAcheter.distanceHectometres(demande.position(), magasin.position())))
+                .filter(proche -> proche.distance() <= demande.rayonKm() * 10)
+                .sorted(Comparator.comparingInt(MagasinADistance::distance))
+                .limit(MAGASINS_INTERROGES_MAXIMUM)
+                .toList();
+    }
+
+    private record MagasinADistance(MagasinSitue magasin, int distance) {
     }
 
     /** On ne compare que des prix de même unité : celle que donnent le plus de magasins. */

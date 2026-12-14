@@ -60,11 +60,26 @@ class OuAcheterServiceTest {
     }
 
     @Test
+    void seuls_les_magasins_les_plus_proches_sont_interroges_dans_f2() {
+        // 40 magasins de 0,1 à 4,0 km, tous dans le rayon : F2 n'est appelé que pour les plus proches
+        for (int i = 1; i <= 40; i++) {
+            magasin(i, "Magasin " + i, 0.0009 * i, 0, "5.00", "PIECE", Confiance.MOYENNE);
+        }
+
+        service.trouver(new DemandeOuAcheter(LESSIVE, KARIM, 5, null));
+
+        assertThat(prix.interroges).hasSize(OuAcheterService.MAGASINS_INTERROGES_MAXIMUM)
+                .containsExactlyInAnyOrderElementsOf(java.util.stream.LongStream.rangeClosed(1, OuAcheterService.MAGASINS_INTERROGES_MAXIMUM)
+                        .boxed().toList());
+    }
+
+    @Test
     void un_produit_inconnu_ou_un_rayon_absurde_est_refuse() {
         assertThatThrownBy(() -> service.trouver(new DemandeOuAcheter(7, KARIM, 5, null)))
                 .isInstanceOf(ProduitInconnuException.class);
         assertThatThrownBy(() -> new DemandeOuAcheter(LESSIVE, KARIM, 0, null)).isInstanceOf(DonneeInvalideException.class);
         assertThatThrownBy(() -> new DemandeOuAcheter(LESSIVE, KARIM, 80, null)).isInstanceOf(DonneeInvalideException.class);
+        assertThatThrownBy(() -> new DemandeOuAcheter(LESSIVE, KARIM, 21, null)).isInstanceOf(DonneeInvalideException.class);
     }
 
     private void magasin(long id, String nom, double nord, double est, String prixEuros, String unite, Confiance confiance) {
@@ -91,9 +106,11 @@ class OuAcheterServiceTest {
 
     private static final class FauxPrix implements PrixDesMagasins {
         private final Map<Long, PrixConnu> connus = new HashMap<>();
+        private final List<Long> interroges = new ArrayList<>();
 
         @Override
         public Optional<PrixConnu> prix(long produitId, long magasinId) {
+            interroges.add(magasinId);
             return Optional.ofNullable(connus.get(magasinId));
         }
     }

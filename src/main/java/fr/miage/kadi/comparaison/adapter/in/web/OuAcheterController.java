@@ -47,7 +47,7 @@ class OuAcheterController {
             @PathVariable long produitId,
             @RequestParam double latitude,
             @RequestParam double longitude,
-            @Parameter(description = "Rayon de recherche, entre 0 et 50 km") @RequestParam(defaultValue = "5") double rayonKm,
+            @Parameter(description = "Rayon de recherche, entre 0 et 20 km ; seuls les 30 magasins les plus proches sont comparés") @RequestParam(defaultValue = "5") double rayonKm,
             @Parameter(description = "Facultatif : sans lui, pas de gain net") @RequestParam(required = false) ModeDeDeplacement deplacement,
             @Parameter(description = "En voiture : consommation lue sur le tableau de bord") @RequestParam(required = false) Double litresAux100Km,
             @Parameter(description = "En voiture : 2 € par défaut") @RequestParam(required = false) Double prixDuLitre) {
