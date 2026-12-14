@@ -35,10 +35,10 @@
 <text x="187.0" y="24.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7" font-weight="500" fill="#1f9d6b" text-anchor="end" >part humaine</text>
 <text x="203.0" y="14.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" font-weight="700" fill="#5b45d6" text-anchor="start" letter-spacing="0.8">BAS NIVEAU</text>
 <text x="203.0" y="24.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7" font-weight="500" fill="#5b45d6" text-anchor="start" >part IA</text>
-<g clip-path="url(#moitie-haut)"><polygon points="223.4,64.7 256.2,107.6 281.4,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 108.6,152.0 133.8,107.6 165.0,59.6" fill="#1f9d6b" fill-opacity="0.22" stroke="#1f9d6b" stroke-width="1.8" stroke-linejoin="round"/><polygon points="218.4,80.1 247.4,113.9 281.4,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 130.2,152.0 133.8,107.6 171.6,80.1" fill="none" stroke="#1b1f2e" stroke-width="1.4" stroke-dasharray="4 3"/></g>
-<g clip-path="url(#moitie-bas)"><polygon points="223.4,64.7 256.2,107.6 281.4,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 108.6,152.0 133.8,107.6 165.0,59.6" fill="#5b45d6" fill-opacity="0.22" stroke="#5b45d6" stroke-width="1.8" stroke-linejoin="round"/><polygon points="218.4,80.1 247.4,113.9 281.4,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 130.2,152.0 133.8,107.6 171.6,80.1" fill="none" stroke="#1b1f2e" stroke-width="1.4" stroke-dasharray="4 3"/></g>
-<circle cx="223.4" cy="64.7" r="2.3" fill="#c0392b"/>
-<circle cx="256.2" cy="107.6" r="2.3" fill="#c0392b"/>
+<g clip-path="url(#moitie-haut)"><polygon points="223.4,64.7 256.2,107.6 281.4,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 108.6,152.0 133.8,107.6 165.0,59.6" fill="#1f9d6b" fill-opacity="0.22" stroke="#1f9d6b" stroke-width="1.8" stroke-linejoin="round"/><polygon points="225.0,59.6 256.2,107.6 292.2,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 130.2,152.0 133.8,107.6 171.6,80.1" fill="none" stroke="#1b1f2e" stroke-width="1.4" stroke-dasharray="4 3"/></g>
+<g clip-path="url(#moitie-bas)"><polygon points="223.4,64.7 256.2,107.6 281.4,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 108.6,152.0 133.8,107.6 165.0,59.6" fill="#5b45d6" fill-opacity="0.22" stroke="#5b45d6" stroke-width="1.8" stroke-linejoin="round"/><polygon points="225.0,59.6 256.2,107.6 292.2,152.0 256.2,196.4 218.4,223.9 168.3,234.2 133.8,196.4 130.2,152.0 133.8,107.6 171.6,80.1" fill="none" stroke="#1b1f2e" stroke-width="1.4" stroke-dasharray="4 3"/></g>
+<circle cx="223.4" cy="64.7" r="2.3" fill="#5b45d6"/>
+<circle cx="256.2" cy="107.6" r="2.3" fill="#5b45d6"/>
 <circle cx="281.4" cy="152.0" r="2.3" fill="#5b45d6"/>
 <circle cx="256.2" cy="196.4" r="2.3" fill="#5b45d6"/>
 <circle cx="218.4" cy="223.9" r="2.3" fill="#5b45d6"/>
@@ -76,21 +76,21 @@
 <rect x="503" y="134" width="120.0" height="6" rx="3" fill="#1f9d6b"/>
 <line x1="623.0" y1="131.5" x2="623.0" y2="142.5" stroke="#1b1f2e" stroke-width="1.6"/>
 <text x="661.0" y="140.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#1f9d6b" text-anchor="start" >80 %</text>
-<text x="425.0" y="164.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#5b45d6" text-anchor="start" >Bas niveau : part IA 75 % en moyenne (plafond 70 %)</text>
+<text x="425.0" y="164.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#5b45d6" text-anchor="start" >Bas niveau : part IA 75 % en moyenne (plafond 78 %)</text>
 <text x="425.0" y="178.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="500" fill="#1b1f2e" text-anchor="start" >Code</text>
 <rect x="503" y="172" width="150" height="6" rx="3" fill="#d9f2e3"/>
 <rect x="503" y="172" width="127.5" height="6" rx="3" fill="#5b45d6"/>
-<line x1="608.0" y1="169.5" x2="608.0" y2="180.5" stroke="#1b1f2e" stroke-width="1.6"/>
-<text x="661.0" y="178.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#c0392b" text-anchor="start" >85 %</text>
+<line x1="638.0" y1="169.5" x2="638.0" y2="180.5" stroke="#1b1f2e" stroke-width="1.6"/>
+<text x="661.0" y="178.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#5b45d6" text-anchor="start" >85 %</text>
 <text x="425.0" y="192.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="500" fill="#1b1f2e" text-anchor="start" >Tests</text>
 <rect x="503" y="186" width="150" height="6" rx="3" fill="#d9f2e3"/>
 <rect x="503" y="186" width="105.0" height="6" rx="3" fill="#5b45d6"/>
-<line x1="593.0" y1="183.5" x2="593.0" y2="194.5" stroke="#1b1f2e" stroke-width="1.6"/>
-<text x="661.0" y="192.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#c0392b" text-anchor="start" >70 %</text>
+<line x1="608.0" y1="183.5" x2="608.0" y2="194.5" stroke="#1b1f2e" stroke-width="1.6"/>
+<text x="661.0" y="192.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#5b45d6" text-anchor="start" >70 %</text>
 <text x="425.0" y="206.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="500" fill="#1b1f2e" text-anchor="start" >CI/CD</text>
 <rect x="503" y="200" width="150" height="6" rx="3" fill="#d9f2e3"/>
 <rect x="503" y="200" width="120.0" height="6" rx="3" fill="#5b45d6"/>
-<line x1="623.0" y1="197.5" x2="623.0" y2="208.5" stroke="#1b1f2e" stroke-width="1.6"/>
+<line x1="638.0" y1="197.5" x2="638.0" y2="208.5" stroke="#1b1f2e" stroke-width="1.6"/>
 <text x="661.0" y="206.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="700" fill="#5b45d6" text-anchor="start" >80 %</text>
 <text x="425.0" y="220.0" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8" font-weight="500" fill="#1b1f2e" text-anchor="start" >Rédaction</text>
 <rect x="503" y="214" width="150" height="6" rx="3" fill="#d9f2e3"/>

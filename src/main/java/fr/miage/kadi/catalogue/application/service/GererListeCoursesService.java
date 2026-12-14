@@ -54,6 +54,11 @@ public class GererListeCoursesService {
     }
 
     public ResultatAjoutLigne ajouter(IdentifiantCompte proprietaire, DemandeAjoutLigne demande) {
+        return ajouter(proprietaire, null, demande);
+    }
+
+    /** {@code listeId} nul : la liste principale. */
+    public ResultatAjoutLigne ajouter(IdentifiantCompte proprietaire, Long listeId, DemandeAjoutLigne demande) {
         Objects.requireNonNull(proprietaire, "Le propriétaire est obligatoire.");
         Objects.requireNonNull(demande, "La demande est obligatoire.");
         String format = texteFacultatif(demande.formatSouhaite(), "Le format souhaité");
@@ -61,7 +66,7 @@ public class GererListeCoursesService {
         LigneListe nouvelle = new LigneListe(identifiants.get(),
                 new ContenuLigne(reference, demande.quantite(), format));
 
-        return listes.modifier(proprietaire, liste -> switch (demande.decision()) {
+        return listes.modifier(proprietaire, listeId, liste -> switch (demande.decision()) {
             case AUTOMATIQUE -> appliquer(liste.preparerAjout(nouvelle), nouvelle);
             case SEPARER -> ajouterSepare(liste, nouvelle);
             case FUSIONNER -> fusionner(liste, demande.ligneAFusionner(), nouvelle);
@@ -69,10 +74,14 @@ public class GererListeCoursesService {
     }
 
     public void modifierQuantite(IdentifiantCompte proprietaire, UUID ligneId, BigDecimal valeur) {
+        modifierQuantite(proprietaire, null, ligneId, valeur);
+    }
+
+    public void modifierQuantite(IdentifiantCompte proprietaire, Long listeId, UUID ligneId, BigDecimal valeur) {
         Objects.requireNonNull(proprietaire, "Le propriétaire est obligatoire.");
         Objects.requireNonNull(ligneId, "La ligne est obligatoire.");
         Objects.requireNonNull(valeur, "La quantité est obligatoire.");
-        listes.modifier(proprietaire, liste -> {
+        listes.modifier(proprietaire, listeId, liste -> {
             ContenuLigne actuel = trouver(liste, ligneId).contenu();
             ContenuLigne modifie = new ContenuLigne(actuel.reference(),
                     new Quantite(valeur, actuel.quantite().unite()), actuel.formatSouhaite());
@@ -85,9 +94,13 @@ public class GererListeCoursesService {
     }
 
     public void supprimer(IdentifiantCompte proprietaire, UUID ligneId) {
+        supprimer(proprietaire, null, ligneId);
+    }
+
+    public void supprimer(IdentifiantCompte proprietaire, Long listeId, UUID ligneId) {
         Objects.requireNonNull(proprietaire, "Le propriétaire est obligatoire.");
         Objects.requireNonNull(ligneId, "La ligne est obligatoire.");
-        listes.modifier(proprietaire, liste -> {
+        listes.modifier(proprietaire, listeId, liste -> {
             trouver(liste, ligneId);
             return new Modification<>(liste.supprimer(ligneId), null);
         });

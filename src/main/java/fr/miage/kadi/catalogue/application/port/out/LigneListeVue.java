@@ -9,9 +9,9 @@ import java.util.UUID;
 /**
  * Ligne de liste prête à afficher. {@code libelle} est la saisie ou le libellé connu au moment de l'ajout ;
  * {@code marque} et {@code formatProduit} viennent du catalogue pour un produit précis ;
- * {@code statutBesoin} n'existe que pour un besoin personnel.
+ * {@code statutBesoin} n'existe que pour un besoin personnel ; {@code coche} marque un article déjà acheté.
  */
 public record LigneListeVue(UUID id, TypeReference type, long referenceId, String libelle, String marque,
         String formatProduit, BigDecimal quantite, UniteQuantite unite, String formatSouhaite, String statutBesoin,
-        List<UniteQuantite> unitesAutorisees) {
+        List<UniteQuantite> unitesAutorisees, boolean coche) {
 }

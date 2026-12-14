@@ -37,6 +37,7 @@ class DonneesDemoScenarioIT {
                 new ClassPathResource("db/migration/V1__modele_commun.sql"),
                 new ClassPathResource("db/migration/V2__prix_fiable.sql"),
                 new ClassPathResource("db/migration/V4__comptes_utilisateur.sql"),
+                new ClassPathResource("db/migration/V6__positions_magasins.sql"),
                 new ClassPathResource("db/demo/R__donnees_demo.sql"),
                 new ClassPathResource("db/demo/R__images_open_food_facts.sql"),
                 new ClassPathResource("db/demo/R__donnees_demo.sql"),
@@ -46,11 +47,11 @@ class DonneesDemoScenarioIT {
     @Test
     @DisplayName("La démo est idempotente : la rejouer ne crée aucun doublon")
     void laDemoEstRejouable() {
-        // 29 produits précis de F1 et 4 de F2 (codes 2000…)
+        // 29 produits précis de F1, 4 de F2 et 1 de F3 (codes 2000…)
         assertThat(jdbc.queryForObject("SELECT count(*) FROM produit WHERE type_reference = 'PRECIS'", Integer.class))
-                .isEqualTo(33);
+                .isEqualTo(34);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM produit WHERE code_barres LIKE '2000%'", Integer.class))
-                .isEqualTo(4);
+                .isEqualTo(5);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM produit WHERE type_reference = 'GENERIQUE'", Integer.class))
                 .isEqualTo(11);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM produit WHERE code_barres LIKE '2001%'", Integer.class))

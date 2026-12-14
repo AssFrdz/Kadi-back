@@ -185,12 +185,13 @@ class GererListeCoursesServiceTest {
         }
 
         @Override
-        public List<LigneListeVue> consulter(IdentifiantCompte proprietaire) {
+        public List<LigneListeVue> consulter(IdentifiantCompte proprietaire, Long listeId) {
             return List.of();
         }
 
         @Override
-        public <T> T modifier(IdentifiantCompte proprietaire, Function<ListeCourses, Modification<T>> operation) {
+        public <T> T modifier(IdentifiantCompte proprietaire, Long listeId,
+                Function<ListeCourses, Modification<T>> operation) {
             Modification<T> modification = operation.apply(de(proprietaire));
             if (modification.liste() != null) {
                 listes.put(proprietaire, modification.liste());

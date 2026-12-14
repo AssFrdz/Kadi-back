@@ -1,5 +1,6 @@
 package fr.miage.kadi.catalogue.adapter.out.persistence;
 
+import fr.miage.kadi.catalogue.application.exception.ListeIntrouvableException;
 import fr.miage.kadi.catalogue.application.port.out.LigneListeVue;
 import fr.miage.kadi.catalogue.application.port.out.ListePersonnelleRepository;
 import fr.miage.kadi.catalogue.application.port.out.ReferencesListeRepository;
@@ -33,16 +34,17 @@ class ListePersonnelleJdbcAdapter implements ListePersonnelleRepository, Referen
 
     @Override
     @Transactional(readOnly = true)
-    public List<LigneListeVue> consulter(IdentifiantCompte proprietaire) {
+    public List<LigneListeVue> consulter(IdentifiantCompte proprietaire, Long listeId) {
+        // Liste principale si listeId est nul ; sinon la liste demandée, seulement si elle est à ce compte.
         return jdbc.query("""
                 SELECT l.id, l.type_reference, coalesce(l.produit_id, l.besoin_personnalise_id) AS reference_id,
                        l.libelle_origine, p.marque, p.format, p.nature_besoin, b.statut,
-                       l.quantite, l.unite, l.format_souhaite
+                       l.quantite, l.unite, l.format_souhaite, l.coche
                 FROM liste_courses lc
                 JOIN ligne_liste l ON l.liste_id = lc.id
                 LEFT JOIN produit p ON p.id = l.produit_id
                 LEFT JOIN besoin_personnalise b ON b.id = l.besoin_personnalise_id
-                WHERE lc.compte_id = ?
+                WHERE lc.compte_id = ? AND (CAST(? AS BIGINT) IS NULL AND lc.principale OR lc.id = ?)
                 ORDER BY l.ajoutee_le, l.id
                 """, (resultat, ligne) -> {
             TypeReference type = TypeReference.valueOf(resultat.getString("type_reference"));
@@ -54,17 +56,27 @@ class ListePersonnelleJdbcAdapter implements ListePersonnelleRepository, Referen
                     precis ? resultat.getString("format") : null,
                     resultat.getBigDecimal("quantite"), UniteQuantite.valueOf(resultat.getString("unite")),
                     resultat.getString("format_souhaite"), resultat.getString("statut"),
-                    unites(type, nature == null ? null : NatureBesoin.valueOf(nature)));
-        }, proprietaire.valeur());
+                    unites(type, nature == null ? null : NatureBesoin.valueOf(nature)), resultat.getBoolean("coche"));
+        }, proprietaire.valeur(), listeId, listeId);
     }
 
     @Override
     @Transactional
-    public <T> T modifier(IdentifiantCompte proprietaire, Function<ListeCourses, Modification<T>> operation) {
-        jdbc.update("INSERT INTO liste_courses(compte_id) VALUES (?) ON CONFLICT (compte_id) DO NOTHING",
-                proprietaire.valeur());
-        long listeId = jdbc.queryForObject("SELECT id FROM liste_courses WHERE compte_id = ? FOR UPDATE",
-                Long.class, proprietaire.valeur());
+    public <T> T modifier(IdentifiantCompte proprietaire, Long listeDemandee,
+            Function<ListeCourses, Modification<T>> operation) {
+        long listeId;
+        if (listeDemandee == null) {
+            jdbc.update("""
+                    INSERT INTO liste_courses(compte_id, principale) VALUES (?, TRUE)
+                    ON CONFLICT (compte_id) WHERE principale DO NOTHING
+                    """, proprietaire.valeur());
+            listeId = jdbc.queryForObject("SELECT id FROM liste_courses WHERE compte_id = ? AND principale FOR UPDATE",
+                    Long.class, proprietaire.valeur());
+        } else {
+            listeId = jdbc.query("SELECT id FROM liste_courses WHERE id = ? AND compte_id = ? FOR UPDATE",
+                            (resultat, ligne) -> resultat.getLong("id"), listeDemandee, proprietaire.valeur())
+                    .stream().findFirst().orElseThrow(ListeIntrouvableException::new);
+        }
         List<LigneListe> lignes = jdbc.query("""
                 SELECT id, type_reference, coalesce(produit_id, besoin_personnalise_id) AS reference_id,
                        quantite, unite, format_souhaite
