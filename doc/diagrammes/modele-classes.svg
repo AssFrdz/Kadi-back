@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" width="720" height="500" font-family="'Instrument Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" fill="#2f4a3b">
+<defs>
+  <marker id="losange" viewBox="0 0 14 8" refX="0" refY="4" markerWidth="12" markerHeight="7" orient="auto">
+    <path d="M0,4 L7,0 L14,4 L7,8 z" fill="#0c3d26"/>
+  </marker>
+</defs>
+<g stroke="#0c3d26" stroke-width="1" fill="none">
+  <!-- a) CompteUtilisateur 1 — 0..* ListeCourses -->
+  <line x1="206" y1="48" x2="265" y2="48"/>
+  <!-- b) ListeCourses 1 ◆— 0..* LigneListe -->
+  <line x1="455" y1="48" x2="514" y2="48" marker-start="url(#losange)"/>
+  <!-- c) LigneListe 0..* — 0..1 BesoinPersonnalise -->
+  <line x1="640" y1="92" x2="640" y2="150"/>
+  <!-- d) LigneListe 0..* — 0..1 Produit -->
+  <path d="M560,92 L560,122 L420,122 L420,150"/>
+  <!-- e) CompteUtilisateur 1 — 0..* Ticket -->
+  <line x1="111" y1="80" x2="111" y2="150" stroke-dasharray="4 3"/>
+  <!-- f) Ticket 1 ◆— 1..* LigneDeTicket -->
+  <line x1="111" y1="214" x2="111" y2="300" stroke-dasharray="4 3" marker-start="url(#losange)"/>
+  <!-- g) LigneDeTicket 0..* — 0..1 Produit -->
+  <path d="M206,330 L236,330 L236,206 L265,206" stroke-dasharray="4 3"/>
+  <!-- m) Ticket 0..* — 1 Magasin -->
+  <path d="M16,196 L6,196 L6,470 L265,470" stroke-dasharray="4 3"/>
+  <!-- h) Produit 1 — 0..* ReleveDePrix -->
+  <line x1="360" y1="238" x2="360" y2="300"/>
+  <!-- i) ReleveDePrix 0..* — 1 Magasin -->
+  <line x1="360" y1="388" x2="360" y2="430"/>
+  <!-- j) Magasin 0..* — 1 Enseigne -->
+  <line x1="455" y1="450" x2="514" y2="450"/>
+  <!-- k) Produit 0..* — 0..1 Categorie -->
+  <path d="M455,206 L485,206 L485,320 L514,320"/>
+  <!-- l) Categorie parent -->
+  <path d="M580,340 L580,358 L640,358 L640,340"/>
+</g>
+
+<!-- multiplicités et rôles -->
+<g font-size="7.5" fill="#51675a">
+  <text x="211" y="43">1</text><text x="260" y="43" text-anchor="end">0..*</text>
+  <text x="235" y="60" text-anchor="middle" font-style="italic">possède</text>
+  <text x="472" y="43">1</text><text x="509" y="43" text-anchor="end">0..*</text>
+  <text x="645" y="104">0..*</text><text x="645" y="145">0..1</text>
+  <text x="565" y="104">0..*</text><text x="425" y="145">0..1</text>
+  <text x="116" y="92">1</text><text x="116" y="145">0..*</text>
+  <text x="116" y="295">1..*</text>
+  <text x="211" y="325">0..*</text><text x="260" y="201" text-anchor="end">0..1</text>
+  <text x="10" y="226">0..*</text><text x="260" y="465" text-anchor="end">1</text>
+  <text x="365" y="250">1</text><text x="365" y="295">0..*</text>
+  <text x="365" y="400">0..*</text><text x="365" y="425">1</text>
+  <text x="460" y="445">0..*</text><text x="509" y="445" text-anchor="end">1</text>
+  <text x="460" y="201">0..*</text><text x="509" y="315" text-anchor="end">0..1</text>
+  <text x="610" y="369" text-anchor="middle" font-style="italic">parent 0..1</text>
+</g>
+
+<!-- CompteUtilisateur -->
+<rect x="16" y="16" width="190" height="64" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="111" y="30" text-anchor="middle" font-weight="700" fill="#0c3d26">CompteUtilisateur</text>
+<line x1="16" y1="36" x2="206" y2="36" stroke="#0c3d26"/>
+<text x="24" y="48">id : Long</text>
+<text x="24" y="60">nomAffiche : String</text>
+<text x="24" y="72">role : UTILISATEUR | ADMINISTRATEUR</text>
+
+<!-- ListeCourses -->
+<rect x="265" y="16" width="190" height="64" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="360" y="30" text-anchor="middle" font-weight="700" fill="#0c3d26">ListeCourses</text>
+<line x1="265" y1="36" x2="455" y2="36" stroke="#0c3d26"/>
+<text x="273" y="48">id : Long</text>
+<text x="273" y="60">nom : String <tspan fill="#1e6e41" font-style="italic">(plusieurs listes, v0.2.0)</tspan></text>
+<text x="273" y="72">creeLe : Instant</text>
+
+<!-- LigneListe -->
+<rect x="514" y="16" width="190" height="76" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="609" y="30" text-anchor="middle" font-weight="700" fill="#0c3d26">LigneListe</text>
+<line x1="514" y1="36" x2="704" y2="36" stroke="#0c3d26"/>
+<text x="522" y="48">id : UUID</text>
+<text x="522" y="60">libelleOrigine : String</text>
+<text x="522" y="72">quantite : Quantite</text>
+<text x="522" y="84">type : TypeReference</text>
+
+<!-- Ticket (prévu) -->
+<rect x="16" y="150" width="190" height="64" fill="#ffffff" stroke="#0c3d26" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="111" y="164" text-anchor="middle" font-weight="700" fill="#0c3d26">Ticket <tspan font-weight="400" font-style="italic" fill="#1e6e41">F4, v0.2.0</tspan></text>
+<line x1="16" y1="170" x2="206" y2="170" stroke="#0c3d26" stroke-dasharray="4 3"/>
+<text x="24" y="182">achatLe : Instant</text>
+<text x="24" y="194">total : Montant</text>
+<text x="24" y="206">empreinte : String {unique}</text>
+
+<!-- Produit -->
+<rect x="265" y="150" width="190" height="88" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="360" y="164" text-anchor="middle" font-weight="700" fill="#0c3d26">Produit</text>
+<line x1="265" y1="170" x2="455" y2="170" stroke="#0c3d26"/>
+<text x="273" y="182">id : Long</text>
+<text x="273" y="194">libelle : String</text>
+<text x="273" y="206">codeBarres : String [0..1]</text>
+<text x="273" y="218">marque, format : String</text>
+<text x="273" y="230">type : PRECIS | GENERIQUE</text>
+
+<!-- BesoinPersonnalise -->
+<rect x="514" y="150" width="190" height="52" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="609" y="164" text-anchor="middle" font-weight="700" fill="#0c3d26">BesoinPersonnalise</text>
+<line x1="514" y1="170" x2="704" y2="170" stroke="#0c3d26"/>
+<text x="522" y="182">libelle : String</text>
+<text x="522" y="194">statut : EN_ATTENTE | VALIDE | REFUSE</text>
+
+<!-- LigneDeTicket (prévu) -->
+<rect x="16" y="300" width="190" height="76" fill="#ffffff" stroke="#0c3d26" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="111" y="314" text-anchor="middle" font-weight="700" fill="#0c3d26">LigneDeTicket <tspan font-weight="400" font-style="italic" fill="#1e6e41">F4, v0.2.0</tspan></text>
+<line x1="16" y1="320" x2="206" y2="320" stroke="#0c3d26" stroke-dasharray="4 3"/>
+<text x="24" y="332">libelleLu : String</text>
+<text x="24" y="344">quantite : Quantite</text>
+<text x="24" y="356">prix : Montant</text>
+<text x="24" y="368">statut : RECONNUE | A_CONFIRMER</text>
+
+<!-- ReleveDePrix -->
+<rect x="265" y="300" width="190" height="88" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="360" y="314" text-anchor="middle" font-weight="700" fill="#0c3d26">ReleveDePrix</text>
+<line x1="265" y1="320" x2="455" y2="320" stroke="#0c3d26"/>
+<text x="273" y="332">prix : Montant {prix &gt; 0}</text>
+<text x="273" y="344">releveLe : Instant</text>
+<text x="273" y="356">preuve : TICKET | ETIQUETTE | SAISIE …</text>
+<text x="273" y="368">contributeur : String</text>
+<text x="273" y="380">enPromotion : boolean</text>
+
+<!-- Categorie -->
+<rect x="514" y="300" width="190" height="40" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="609" y="314" text-anchor="middle" font-weight="700" fill="#0c3d26">Categorie</text>
+<line x1="514" y1="320" x2="704" y2="320" stroke="#0c3d26"/>
+<text x="522" y="332">libelle : String</text>
+
+<!-- Magasin -->
+<rect x="265" y="430" width="190" height="52" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="360" y="444" text-anchor="middle" font-weight="700" fill="#0c3d26">Magasin</text>
+<line x1="265" y1="450" x2="455" y2="450" stroke="#0c3d26"/>
+<text x="273" y="462">nom : String</text>
+<text x="273" y="474">position <tspan fill="#1e6e41" font-style="italic">(latitude, longitude : F3, v0.2.0)</tspan></text>
+
+<!-- Enseigne -->
+<rect x="514" y="430" width="190" height="40" fill="#f5f0e4" stroke="#0c3d26" stroke-width="1.2"/>
+<text x="609" y="444" text-anchor="middle" font-weight="700" fill="#0c3d26">Enseigne</text>
+<line x1="514" y1="450" x2="704" y2="450" stroke="#0c3d26"/>
+<text x="522" y="462">nom : String {unique}</text>
+
+<!-- Légende -->
+<g font-size="7.5" fill="#51675a">
+  <rect x="24" y="398" width="18" height="10" fill="#f5f0e4" stroke="#0c3d26"/>
+  <text x="48" y="406">livré en v0.1.0</text>
+  <rect x="24" y="414" width="18" height="10" fill="#ffffff" stroke="#0c3d26" stroke-dasharray="3 2"/>
+  <text x="48" y="422">prévu en v0.2.0</text>
+  <path d="M24,436 L31,432 L38,436 L31,440 z" fill="#0c3d26"/>
+  <text x="48" y="439">composition : la ligne n'existe</text>
+  <text x="48" y="449">pas sans sa liste ou son ticket</text>
+</g>
+</svg>
