@@ -31,12 +31,16 @@ public final class OuAcheter {
 
     /** 1. Distance à vol d'oiseau (formule de haversine), arrondie aux 100 m. O(1). */
     public static int distanceHectometres(Position a, Position b) {
+        return (int) Math.round(distanceKm(a, b) * 10);
+    }
+
+    /** La distance exacte, en kilomètres : pour savoir si un magasin est dans le rayon, avant tout arrondi. */
+    public static double distanceKm(Position a, Position b) {
         double dLat = Math.toRadians(b.latitude() - a.latitude());
         double dLon = Math.toRadians(b.longitude() - a.longitude());
         double h = Math.pow(Math.sin(dLat / 2), 2)
                 + Math.cos(Math.toRadians(a.latitude())) * Math.cos(Math.toRadians(b.latitude())) * Math.pow(Math.sin(dLon / 2), 2);
-        double km = 2 * RAYON_TERRE_KM * Math.asin(Math.sqrt(h));
-        return (int) Math.round(km * 10);
+        return 2 * RAYON_TERRE_KM * Math.asin(Math.sqrt(h));
     }
 
     /** 2. a domine b : au moins aussi bonne sur les trois critères, strictement meilleure sur un. O(1). */

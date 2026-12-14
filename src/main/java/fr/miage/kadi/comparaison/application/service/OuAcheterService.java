@@ -45,7 +45,7 @@ public class OuAcheterService implements TrouverOuAcheter {
         Map<String, List<Offre>> offresParUnite = new TreeMap<>();
         for (MagasinADistance proche : lesPlusProches(demande)) {
             MagasinSitue magasin = proche.magasin();
-            int distance = proche.distance();
+            int distance = OuAcheter.distanceHectometres(demande.position(), magasin.position());
             prix.prix(demande.produitId(), magasin.id()).ifPresent((PrixConnu connu) -> offresParUnite
                     .computeIfAbsent(connu.unite(), unite -> new ArrayList<>())
                     .add(Offre.de(magasin.id(), magasin.nom(), connu.prixEuros(), distance, connu.confiance())));
@@ -64,17 +64,20 @@ public class OuAcheterService implements TrouverOuAcheter {
         return new ResultatOuAcheter(OuAcheter.compromis(front, demande.deplacement()), front.ecartees(), autreUnite);
     }
 
-    /** Les magasins du cercle (le port renvoie un carré), du plus proche au plus loin, limités aux 30 premiers. */
+    /**
+     * Les magasins du cercle (le port renvoie un carré), du plus proche au plus loin, limités aux 30 premiers.
+     * Le rayon se compare à la distance exacte : arrondie aux 100 m, un magasin à 5,04 km entrerait dans 5 km.
+     */
     private List<MagasinADistance> lesPlusProches(DemandeOuAcheter demande) {
         return magasins.autourDe(demande.produitId(), demande.position(), demande.rayonKm()).stream()
-                .map(magasin -> new MagasinADistance(magasin, OuAcheter.distanceHectometres(demande.position(), magasin.position())))
-                .filter(proche -> proche.distance() <= demande.rayonKm() * 10)
-                .sorted(Comparator.comparingInt(MagasinADistance::distance))
+                .map(magasin -> new MagasinADistance(magasin, OuAcheter.distanceKm(demande.position(), magasin.position())))
+                .filter(proche -> proche.distanceKm() <= demande.rayonKm())
+                .sorted(Comparator.comparingDouble(MagasinADistance::distanceKm))
                 .limit(MAGASINS_INTERROGES_MAXIMUM)
                 .toList();
     }
 
-    private record MagasinADistance(MagasinSitue magasin, int distance) {
+    private record MagasinADistance(MagasinSitue magasin, double distanceKm) {
     }
 
     /**

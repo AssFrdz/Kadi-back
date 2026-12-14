@@ -94,6 +94,18 @@ class OuAcheterServiceTest {
     }
 
     @Test
+    void le_rayon_se_compare_a_la_distance_exacte_et_non_a_la_distance_arrondie() {
+        double degreParKm = 180 / (Math.PI * 6371.0);
+        magasin(1, "À 4,96 km", 4.96 * degreParKm, 0, "3.00", "PIECE", Confiance.MOYENNE);   // arrondi à 5,0 km : dedans
+        magasin(2, "À 5,04 km", 5.04 * degreParKm, 0, "2.00", "PIECE", Confiance.ELEVEE);    // arrondi à 5,0 km : dehors
+
+        ResultatOuAcheter resultat = service.trouver(new DemandeOuAcheter(LESSIVE, KARIM, 5, null));
+
+        assertThat(resultat.retenues()).extracting(c -> c.offre().magasin()).containsExactly("À 4,96 km");
+        assertThat(prix.interroges).containsExactly(1L);
+    }
+
+    @Test
     void un_produit_inconnu_ou_un_rayon_absurde_est_refuse() {
         assertThatThrownBy(() -> service.trouver(new DemandeOuAcheter(7, KARIM, 5, null)))
                 .isInstanceOf(ProduitInconnuException.class);
