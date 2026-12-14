@@ -37,6 +37,8 @@ final class RegleImportOpenPrices {
     private static final int LATITUDE = 13;
     private static final int LONGITUDE = 14;
     static final int NOMBRE_DE_COLONNES = 15;
+    /** Les fichiers écrits avant F3 n'ont pas les deux colonnes de position : ils restent importables. */
+    static final int NOMBRE_DE_COLONNES_SANS_POSITION = 13;
 
     /** Open Prices ne donne que le jour : le relevé est daté de midi, heure de Paris. */
     private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
@@ -58,7 +60,8 @@ final class RegleImportOpenPrices {
 
     static Lecture lire(String ligne) {
         String[] c = ligne.split("\t", -1);
-        if (c.length != NOMBRE_DE_COLONNES || c[ID].isBlank()) {
+        boolean avecPosition = c.length == NOMBRE_DE_COLONNES;
+        if (!avecPosition && c.length != NOMBRE_DE_COLONNES_SANS_POSITION || c[ID].isBlank()) {
             return rejet(Rejet.LIGNE_INCOMPLETE);
         }
         String codeBarres = c[CODE_BARRES].strip();
@@ -85,7 +88,7 @@ final class RegleImportOpenPrices {
         String nomMagasin = premierNonVide(c[MAGASIN], c[MARQUE], "Magasin " + referenceMagasin);
         String libelle = premierNonVide(c[LIBELLE], "Produit " + codeBarres);
         String contributeur = "openprices:" + premierNonVide(c[CONTRIBUTEUR], "inconnu");
-        BigDecimal[] position = position(c[LATITUDE], c[LONGITUDE]);
+        BigDecimal[] position = avecPosition ? position(c[LATITUDE], c[LONGITUDE]) : new BigDecimal[] {null, null};
         return new Lecture(new ReleveAImporter(
                 SOURCE,
                 c[ID].strip(),

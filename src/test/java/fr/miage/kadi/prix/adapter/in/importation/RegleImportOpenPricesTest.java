@@ -107,6 +107,20 @@ class RegleImportOpenPricesTest {
         assertThat(horsBornes.latitude()).isNull();
     }
 
+    @Test
+    void une_ligne_d_un_ancien_fichier_a_13_colonnes_est_importee_sans_position() {
+        String ancienne = ligne("1.25", "PRICE_TAG", "Lidl", "Lidl").replace("\t48.9041234\t2.3056789", "");
+
+        Lecture lecture = lire(ancienne);
+
+        assertThat(ancienne.split("\t", -1)).hasSize(13);
+        assertThat(lecture.rejet()).isNull();
+        assertThat(lecture.releve().prix().valeur()).isEqualByComparingTo("1.25");
+        assertThat(lecture.releve().latitude()).isNull();
+        assertThat(lecture.releve().longitude()).isNull();
+        assertThat(lire(ancienne + "\t48.9").rejet()).isEqualTo(Rejet.LIGNE_INCOMPLETE);
+    }
+
     private static Lecture lire(String ligne) {
         return RegleImportOpenPrices.lire(ligne);
     }
