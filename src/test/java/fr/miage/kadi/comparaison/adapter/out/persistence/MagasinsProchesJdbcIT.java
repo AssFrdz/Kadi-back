@@ -28,7 +28,7 @@ class MagasinsProchesJdbcIT {
     void seuls_les_magasins_proches_situes_et_dont_l_enseigne_connait_le_produit_sont_rendus() {
         long lidl = inserer("INSERT INTO enseigne (nom) VALUES ('Lidl (test F3)') RETURNING id");
         long aldi = inserer("INSERT INTO enseigne (nom) VALUES ('Aldi (test F3)') RETURNING id");
-        long lessive = inserer("INSERT INTO produit (libelle, code_barres) VALUES ('Lessive test', '2999999999981') RETURNING id");
+        long lessive = inserer("INSERT INTO produit (libelle, code_barres) VALUES ('Lessive test', '2999999999971') RETURNING id");
         long releveIci = magasin(lidl, "Lidl relevé", 10.01, 10.0);
         magasin(lidl, "Lidl même enseigne", 10.0, 10.02);
         magasin(aldi, "Aldi sans relevé", 10.0, 10.01);
