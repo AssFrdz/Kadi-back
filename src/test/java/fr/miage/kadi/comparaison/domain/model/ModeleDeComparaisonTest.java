@@ -29,6 +29,7 @@ class ModeleDeComparaisonTest {
     void une_offre_sans_prix_ou_a_distance_negative_est_refusee() {
         assertThatThrownBy(() -> offre("0.004")).isInstanceOf(DonneeInvalideException.class);
         assertThatThrownBy(() -> new Offre(1, "Lidl", 125, -1, Confiance.FAIBLE)).isInstanceOf(DonneeInvalideException.class);
+        assertThatThrownBy(() -> new Offre(1, " ", 125, 3, Confiance.FAIBLE)).isInstanceOf(DonneeInvalideException.class);
     }
 
     @Test
@@ -41,6 +42,7 @@ class ModeleDeComparaisonTest {
                 .containsExactly(leclerc);
         assertThatThrownBy(() -> new FrontDePareto(List.of(leclerc), List.of(new OffreEcartee(monoprix, lidl))))
                 .isInstanceOf(DonneeInvalideException.class);
+        assertThatThrownBy(() -> new OffreEcartee(monoprix, monoprix)).isInstanceOf(DonneeInvalideException.class);
     }
 
     private static Offre offre(String prixEuros) {
