@@ -8,8 +8,11 @@ import fr.miage.kadi.comparaison.domain.model.Deplacement;
 import fr.miage.kadi.comparaison.domain.model.Position;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,8 +39,10 @@ class OuAcheterController {
                     + "chaque magasin écarté vient avec celui qui le bat. Pour chaque magasin gardé : économie et détour "
                     + "aller-retour face au plus proche, et gain net si le déplacement est donné.")
     @ApiResponse(responseCode = "200", description = "Magasins gardés (du plus proche au plus loin) et magasins écartés ; listes vides si aucun magasin")
-    @ApiResponse(responseCode = "400", description = "Position, rayon, déplacement ou consommation invalides")
-    @ApiResponse(responseCode = "404", description = "Produit inconnu")
+    @ApiResponse(responseCode = "400", description = "Position, rayon, déplacement ou consommation invalides",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "Produit inconnu",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     OuAcheterReponse ouAcheter(
             @PathVariable long produitId,
             @RequestParam double latitude,
