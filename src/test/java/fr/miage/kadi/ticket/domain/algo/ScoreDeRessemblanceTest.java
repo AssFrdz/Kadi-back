@@ -95,7 +95,7 @@ class ScoreDeRessemblanceTest {
                 score.score(libelle, produit);
 
         assertEquals(
-                0.6,
+                1.0,  // ni marque ni format sur le ticket : seul le nom compte (0,6 / 0,6)
                 resultat,
                 0.0001
         );
@@ -133,7 +133,7 @@ class ScoreDeRessemblanceTest {
                 score.score(libelle, produit);
 
         assertEquals(
-                0.6,
+                0.6 / 0.9,  // pas de format sur le ticket : score ramené sur nom + marque
                 resultat,
                 0.0001
         );
@@ -181,7 +181,7 @@ class ScoreDeRessemblanceTest {
                 score.score(libelle, produit);
 
         assertEquals(
-                0.1,
+                0.1 / 0.7,  // pas de marque sur le ticket : score ramené sur nom + format
                 resultat,
                 0.0001
         );

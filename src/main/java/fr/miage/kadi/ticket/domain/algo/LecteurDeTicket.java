@@ -47,9 +47,22 @@ public final class LecteurDeTicket {
             Pattern.compile(
                     "(\\d{2}/\\d{2}/\\d{4})\\s+(\\d{2}:\\d{2})");
 
+    /**
+     * « TICKET N° 0042-1187 », « TICKET 0042 », « N° 0042-1187 » : le numéro commence par un chiffre, pour ne pas
+     * prendre le « N » de « N° ».
+     */
     private static final Pattern NUMERO_TICKET =
             Pattern.compile(
-                    "(?:TICKET|N°|NO)\\s*([A-Z0-9\\-]+)",
+                    "\\b(?:TICKET\\s*(?:N°|NO\\b\\.?)?|N°|NO\\b\\.?)\\s*:?\\s*(\\d[0-9A-Z\\-]*)",
+                    Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Lignes d'en-tête ou de pied qui finissent par des chiffres sans être des articles : téléphone, fax,
+     * SIRET, TVA, ou tout numéro de téléphone « 01 23 45 67 89 ».
+     */
+    private static final Pattern COORDONNEES =
+            Pattern.compile(
+                    "^(?:T[EÉ]L|FAX|SIRE[TN]|TVA|N°\\s*TVA|NAF|APE)\\b.*|.*\\b0\\d(?:[\\s.]?\\d{2}){4}\\b.*",
                     Pattern.CASE_INSENSITIVE);
 
     public TicketLu lire(List<String> lignes) {
@@ -155,7 +168,8 @@ public final class LecteurDeTicket {
     }
 
     private boolean estLigneArticle(String ligne) {
-        return ARTICLE.matcher(ligne).matches();
+        return ARTICLE.matcher(ligne).matches()
+                && !COORDONNEES.matcher(ligne).matches();
     }
 
     private boolean estQuantite(String ligne) {
@@ -177,6 +191,36 @@ public final class LecteurDeTicket {
         if (ligne.isBlank()) {
             return;
         }
+
+        lireNumero(constructeur, ligne);
+
+        lireDate(constructeur, ligne);
+
+        if (ligne.equals(ligne.toUpperCase())
+                && ligne.length() > 2
+                && constructeur.build()
+                               .nomMagasin()
+                               .isEmpty()) {
+
+            constructeur.nomMagasin(ligne);
+        }
+    }
+
+    private void analyserPied(
+            TicketBuilder constructeur,
+            String ligne) {
+
+        lireNumero(constructeur, ligne);
+
+        // Certaines enseignes impriment la date en bas du ticket.
+        if (constructeur.build().acheteLe().isEmpty()) {
+            lireDate(constructeur, ligne);
+        }
+    }
+
+    private void lireDate(
+            TicketBuilder constructeur,
+            String ligne) {
 
         Matcher date = DATE_HEURE.matcher(ligne);
 
@@ -201,18 +245,9 @@ public final class LecteurDeTicket {
                 // Ligne ignorée
             }
         }
-
-        if (ligne.equals(ligne.toUpperCase())
-                && ligne.length() > 2
-                && constructeur.build()
-                               .nomMagasin()
-                               .isEmpty()) {
-
-            constructeur.nomMagasin(ligne);
-        }
     }
 
-    private void analyserPied(
+    private void lireNumero(
             TicketBuilder constructeur,
             String ligne) {
 
