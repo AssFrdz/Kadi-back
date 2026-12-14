@@ -1,5 +1,7 @@
 package fr.miage.kadi.comparaison.domain.algo;
 
+import fr.miage.kadi.comparaison.domain.exception.DonneeInvalideException;
+import fr.miage.kadi.comparaison.domain.model.Compromis;
 import fr.miage.kadi.comparaison.domain.model.Confiance;
 import fr.miage.kadi.comparaison.domain.model.FrontDePareto;
 import fr.miage.kadi.comparaison.domain.model.Offre;
@@ -10,8 +12,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * L'algorithme de F3 · Où acheter ce produit (fiche F3, section Algorithme), en trois méthodes :
- * la distance entre deux points, la règle de dominance, et le front de Pareto par tri puis balayage.
+ * L'algorithme de F3 · Où acheter ce produit (fiche F3, section Algorithme) : la distance entre deux points,
+ * la règle de dominance, le front de Pareto par tri puis balayage, et ce que rapporte chaque offre retenue.
  */
 public final class OuAcheter {
 
@@ -49,7 +51,8 @@ public final class OuAcheter {
     }
 
     /**
-     * 3. Les offres qu'aucune autre ne domine, et pour chaque offre écartée, un témoin qui la domine.
+     * 3. Les offres qu'aucune autre ne domine, rangées de la plus proche à la plus loin,
+     * et pour chaque offre écartée, un témoin qui la domine.
      * Tri en O(n log n), puis un seul parcours où chaque offre lit une case et en met à jour au plus trois.
      */
     public static FrontDePareto frontDePareto(List<Offre> offres) {
@@ -73,5 +76,25 @@ public final class OuAcheter {
             }
         }
         return new FrontDePareto(retenues, ecartees);
+    }
+
+    /**
+     * 4. Pour chaque offre retenue, l'économie et le détour aller-retour par rapport à la plus proche, et le gain net
+     * si l'utilisateur donne son coût par kilomètre (0 à pied, sa consommation en voiture). Un seul parcours : O(n).
+     */
+    public static List<Compromis> compromis(FrontDePareto front, Double coutParKmEuros) {
+        if (coutParKmEuros != null && !(coutParKmEuros >= 0)) {
+            throw new DonneeInvalideException("Un coût par kilomètre est positif ou nul");
+        }
+        if (front.retenues().isEmpty()) {
+            return List.of();
+        }
+        Offre plusProche = front.retenues().get(0);
+        return front.retenues().stream().map(offre -> {
+            long economie = plusProche.prixCentimes() - offre.prixCentimes();
+            int detour = 2 * (offre.distanceHectometres() - plusProche.distanceHectometres());
+            Long gainNet = coutParKmEuros == null ? null : economie - Math.round(detour / 10.0 * coutParKmEuros * 100);
+            return new Compromis(offre, economie, detour, gainNet);
+        }).toList();
     }
 }

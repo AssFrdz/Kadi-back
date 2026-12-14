@@ -1,7 +1,10 @@
 package fr.miage.kadi.comparaison.domain.algo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import fr.miage.kadi.comparaison.domain.exception.DonneeInvalideException;
+import fr.miage.kadi.comparaison.domain.model.Compromis;
 import fr.miage.kadi.comparaison.domain.model.Confiance;
 import fr.miage.kadi.comparaison.domain.model.FrontDePareto;
 import fr.miage.kadi.comparaison.domain.model.Offre;
@@ -54,6 +57,25 @@ class OuAcheterTest {
         assertThat(front.retenues()).containsExactly(A, C, F);
         assertThat(front.ecartees()).containsExactlyInAnyOrder(
                 new OffreEcartee(B, A), new OffreEcartee(D, C), new OffreEcartee(E, C), new OffreEcartee(G, F));
+    }
+
+    @Test
+    void chaque_magasin_garde_dit_ce_qu_il_rapporte_par_km_et_net_du_trajet() {
+        FrontDePareto front = OuAcheter.frontDePareto(List.of(G, E, A, D, F, B, C));
+
+        List<Compromis> aPied = OuAcheter.compromis(front, null);
+        List<Compromis> enVoiture = OuAcheter.compromis(front, 0.15);
+
+        // Leclerc : 0,80 € de moins pour 2 × 1,2 km de détour, soit 0,33 €/km ; à 0,15 €/km, il reste 0,44 €
+        assertThat(aPied.get(1)).isEqualTo(new Compromis(C, 80, 24, null));
+        assertThat(aPied.get(1).centimesParKm()).isEqualTo(33);
+        assertThat(enVoiture.get(1).gainNetCentimes()).isEqualTo(44);
+        // Auchan : 1,45 € de moins pour 7,2 km de détour, soit 0,20 €/km ; à 0,15 €/km, il reste 0,37 €
+        assertThat(enVoiture.get(2)).isEqualTo(new Compromis(F, 145, 72, 37L));
+        // le plus proche : ni économie ni détour
+        assertThat(enVoiture.get(0)).isEqualTo(new Compromis(A, 0, 0, 0L));
+        assertThat(enVoiture.get(0).centimesParKm()).isNull();
+        assertThatThrownBy(() -> OuAcheter.compromis(front, -0.10)).isInstanceOf(DonneeInvalideException.class);
     }
 
     @Test
