@@ -1,0 +1,100 @@
+package fr.miage.kadi.comparaison.application.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import fr.miage.kadi.comparaison.application.port.in.DemandeOuAcheter;
+import fr.miage.kadi.comparaison.application.port.in.ResultatOuAcheter;
+import fr.miage.kadi.comparaison.application.port.out.MagasinsProches;
+import fr.miage.kadi.comparaison.application.port.out.PrixDesMagasins;
+import fr.miage.kadi.comparaison.domain.exception.DonneeInvalideException;
+import fr.miage.kadi.comparaison.domain.exception.ProduitInconnuException;
+import fr.miage.kadi.comparaison.domain.model.Confiance;
+import fr.miage.kadi.comparaison.domain.model.Deplacement;
+import fr.miage.kadi.comparaison.domain.model.Position;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+/** Le service de F3 avec de faux ports : rayon en cercle, prix de F2, unité commune, produit inconnu. */
+class OuAcheterServiceTest {
+
+    private static final long LESSIVE = 42;
+    private static final Position KARIM = new Position(48.904, 2.306);
+
+    private final FauxMagasins magasins = new FauxMagasins();
+    private final FauxPrix prix = new FauxPrix();
+    private final OuAcheterService service = new OuAcheterService(magasins, prix);
+
+    @Test
+    void le_service_compare_les_magasins_du_rayon_avec_les_prix_de_f2() {
+        magasin(1, "Carrefour City", 0.0054, 0, "13.40", "PIECE", Confiance.MOYENNE);   // 0,6 km
+        magasin(3, "Leclerc", 0.0162, 0, "12.60", "PIECE", Confiance.ELEVEE);           // 1,8 km
+        magasin(4, "Monoprix", 0.0207, 0, "14.20", "PIECE", Confiance.ELEVEE);          // 2,3 km
+        magasin(6, "Auchan", 0.0378, 0, "11.95", "PIECE", Confiance.MOYENNE);           // 4,2 km
+        magasin(8, "Hors du cercle", 0.04, 0.06, "1.00", "PIECE", Confiance.ELEVEE);   // 6,2 km : dans le carré, hors du cercle
+        magasin(9, "Sans prix", 0.001, 0, null, null, null);
+
+        ResultatOuAcheter resultat = service.trouver(new DemandeOuAcheter(LESSIVE, KARIM, 5, Deplacement.enVoiture(7.5, null)));
+
+        assertThat(resultat.retenues()).extracting(c -> c.offre().magasin()).containsExactly("Carrefour City", "Leclerc", "Auchan");
+        assertThat(resultat.retenues().get(1).gainNetCentimes()).isEqualTo(44);
+        assertThat(resultat.ecartees()).extracting(e -> e.offre().magasin() + " < " + e.temoin().magasin())
+                .containsExactly("Monoprix < Leclerc");
+    }
+
+    @Test
+    void seuls_les_prix_de_l_unite_la_plus_frequente_sont_compares() {
+        magasin(1, "Lidl", 0.0054, 0, "3.20", "PIECE", Confiance.MOYENNE);
+        magasin(2, "Aldi", 0.0162, 0, "3.10", "PIECE", Confiance.MOYENNE);
+        magasin(3, "Marché", 0.0207, 0, "0.90", "KILOGRAMME", Confiance.ELEVEE);
+
+        ResultatOuAcheter resultat = service.trouver(new DemandeOuAcheter(LESSIVE, KARIM, 5, null));
+
+        assertThat(resultat.retenues()).extracting(c -> c.offre().magasin()).containsExactly("Lidl", "Aldi");
+        assertThat(resultat.retenues().get(1).gainNetCentimes()).isNull();
+    }
+
+    @Test
+    void un_produit_inconnu_ou_un_rayon_absurde_est_refuse() {
+        assertThatThrownBy(() -> service.trouver(new DemandeOuAcheter(7, KARIM, 5, null)))
+                .isInstanceOf(ProduitInconnuException.class);
+        assertThatThrownBy(() -> new DemandeOuAcheter(LESSIVE, KARIM, 0, null)).isInstanceOf(DonneeInvalideException.class);
+        assertThatThrownBy(() -> new DemandeOuAcheter(LESSIVE, KARIM, 80, null)).isInstanceOf(DonneeInvalideException.class);
+    }
+
+    private void magasin(long id, String nom, double nord, double est, String prixEuros, String unite, Confiance confiance) {
+        magasins.connus.add(new MagasinsProches.MagasinSitue(id, nom, new Position(KARIM.latitude() + nord, KARIM.longitude() + est)));
+        if (prixEuros != null) {
+            prix.connus.put(id, new PrixDesMagasins.PrixConnu(new BigDecimal(prixEuros), unite, confiance));
+        }
+    }
+
+    /** Rend tous les magasins connus, comme si tous étaient dans le carré demandé. */
+    private static final class FauxMagasins implements MagasinsProches {
+        private final List<MagasinSitue> connus = new ArrayList<>();
+
+        @Override
+        public boolean produitExiste(long produitId) {
+            return produitId == LESSIVE;
+        }
+
+        @Override
+        public List<MagasinSitue> autourDe(long produitId, Position centre, double rayonKm) {
+            return connus;
+        }
+    }
+
+    private static final class FauxPrix implements PrixDesMagasins {
+        private final Map<Long, PrixConnu> connus = new HashMap<>();
+
+        @Override
+        public Optional<PrixConnu> prix(long produitId, long magasinId) {
+            return Optional.ofNullable(connus.get(magasinId));
+        }
+    }
+}
