@@ -106,3 +106,61 @@ FROM (VALUES
 JOIN produit p ON p.code_barres = r.code_barres
 JOIN magasin m ON m.nom = r.magasin
 ON CONFLICT (source, reference_externe) DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- F3 · Où acheter ce produit (Adam) — code 2000000000053 (doc/features/v0.2.0-F3-ou-acheter.md)
+-- Données inventées et présentées comme telles, comme pour F2 : enseignes, magasins et prix « démonstration », source DEMO.
+-- Les positions sont placées autour de Karim, à Clichy (latitude 48.9040, longitude 2.3060), aux distances de la fiche.
+-- Les prix réels d'Open Prices autour de Clichy sont trop anciens pour F2 (fenêtre de 180 jours) : voir le bilan de F3.
+-- Essai : GET /api/v1/produits/{id de la lessive}/ou-acheter?latitude=48.904&longitude=2.306
+--   → gardés : Carrefour City (le plus proche), Leclerc (prix sûr), Auchan (le moins cher) ;
+--     écartés avec leur témoin : Franprix, Monoprix, les deux Lidl, Intermarché ; Aldi est hors du rayon de 5 km.
+-- ---------------------------------------------------------------------------
+
+INSERT INTO produit (libelle, code_barres) VALUES ('Lessive liquide 2 L (démonstration)', '2000000000053')
+ON CONFLICT (code_barres) DO NOTHING;
+
+INSERT INTO enseigne (nom) VALUES
+    ('Carrefour City (démonstration)'), ('Franprix (démonstration)'), ('Monoprix (démonstration)'),
+    ('Lidl (démonstration)'), ('Auchan (démonstration)'), ('Intermarché (démonstration)'), ('Aldi (démonstration)')
+ON CONFLICT (nom) DO NOTHING;
+
+-- Le Leclerc Clichy de F2 reçoit une position ; les autres magasins sont créés avec la leur.
+UPDATE magasin SET latitude = 48.912085, longitude = 2.284696
+WHERE nom = 'Leclerc Clichy (démonstration)' AND latitude IS NULL;
+
+INSERT INTO magasin (enseigne_id, nom, latitude, longitude)
+SELECT e.id, m.nom, m.latitude, m.longitude
+FROM (VALUES
+    ('Carrefour City (démonstration)', 'Carrefour City Clichy (démonstration)',  48.908129, 2.311271),  -- 0,6 km
+    ('Franprix (démonstration)',       'Franprix Clichy (démonstration)',        48.896403, 2.310207),  -- 0,9 km
+    ('Monoprix (démonstration)',       'Monoprix Levallois (démonstration)',     48.884585, 2.295250),  -- 2,3 km
+    ('Lidl (démonstration)',           'Lidl Clichy (démonstration)',            48.899164, 2.347722),  -- 3,1 km
+    ('Lidl (démonstration)',           'Lidl Gennevilliers (démonstration)',     48.935848, 2.297457),  -- 3,6 km, sans relevé
+    ('Auchan (démonstration)',         'Auchan Gennevilliers (démonstration)',   48.939454, 2.325631),  -- 4,2 km
+    ('Intermarché (démonstration)',    'Intermarché Colombes (démonstration)',   48.889252, 2.244358),  -- 4,8 km
+    ('Aldi (démonstration)',           'Aldi Saint-Ouen (démonstration)',        48.869355, 2.368814)   -- 6,0 km
+) AS m (enseigne, nom, latitude, longitude)
+JOIN enseigne e ON e.nom = m.enseigne
+WHERE NOT EXISTS (SELECT 1 FROM magasin WHERE magasin.nom = m.nom);
+
+-- Des étiquettes au même prix, une par jour et par contributeur : le nombre de témoins fixe la confiance de F2
+-- (1 témoin : faible ; 3 : moyenne ; 5 : élevée). Le Lidl de Gennevilliers n'a aucun relevé : F2 se replie sur l'enseigne.
+INSERT INTO releve_de_prix
+    (produit_id, magasin_id, prix, releve_le, source, type_preuve, contributeur, unite, en_promotion, reference_externe)
+SELECT p.id, m.id, r.prix, now() - make_interval(days => jour), 'DEMO', 'ETIQUETTE', 'demo:F3-' || jour, 'PIECE', false,
+       'lessive-' || r.cle || '-' || jour
+FROM (VALUES
+    ('Carrefour City Clichy (démonstration)', 'A', 13.40, 3),
+    ('Franprix Clichy (démonstration)',       'B', 13.90, 1),
+    ('Leclerc Clichy (démonstration)',        'C', 12.60, 5),
+    ('Monoprix Levallois (démonstration)',    'D', 14.20, 5),
+    ('Lidl Clichy (démonstration)',           'E', 12.80, 1),
+    ('Auchan Gennevilliers (démonstration)',  'F', 11.95, 3),
+    ('Intermarché Colombes (démonstration)',  'G', 12.60, 3),
+    ('Aldi Saint-Ouen (démonstration)',       'H', 10.50, 5)
+) AS r (magasin, cle, prix, temoins)
+CROSS JOIN LATERAL generate_series(1, r.temoins) AS jour
+JOIN produit p ON p.code_barres = '2000000000053'
+JOIN magasin m ON m.nom = r.magasin
+ON CONFLICT (source, reference_externe) DO NOTHING;
