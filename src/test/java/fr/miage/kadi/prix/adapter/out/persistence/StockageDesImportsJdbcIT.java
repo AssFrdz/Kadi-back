@@ -50,6 +50,18 @@ class StockageDesImportsJdbcIT {
     }
 
     @Test
+    void une_nouvelle_position_corrige_l_ancienne_et_une_position_absente_ne_l_efface_pas() {
+        long enseigne = stockage.enseigne("Lidl (test)");
+        long magasin = stockage.magasin("node/999999001", "Lidl Clichy", enseigne, new BigDecimal("48.000000"), new BigDecimal("2.000000"));
+
+        stockage.magasin("node/999999001", "Lidl Clichy", enseigne, new BigDecimal("48.904123"), new BigDecimal("2.305679"));
+        stockage.magasin("node/999999001", "Lidl Clichy", enseigne, null, null);
+
+        assertThat(jdbc.queryForObject("SELECT latitude || ';' || longitude FROM magasin WHERE id = ?", String.class, magasin))
+                .isEqualTo("48.904123;2.305679");
+    }
+
+    @Test
     void relancer_l_import_n_ajoute_aucun_releve_en_double() {
         long enseigne = stockage.enseigne("Lidl (test)");
         long magasin = stockage.magasin("node/999999001", "Lidl Clichy", enseigne, null, null);

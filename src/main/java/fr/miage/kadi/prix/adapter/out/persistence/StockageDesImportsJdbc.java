@@ -31,12 +31,14 @@ class StockageDesImportsJdbc implements StockageDesImports {
 
     @Override
     public long magasin(String referenceExterne, String nom, long enseigneId, BigDecimal latitude, BigDecimal longitude) {
-        // un magasin déjà importé garde son nom et son enseigne, et reçoit sa position s'il n'en avait pas
+        // un magasin déjà importé garde son nom et son enseigne ; une position reçue remplace l'ancienne (elle a pu être
+        // corrigée dans OpenStreetMap), une position absente ne l'efface pas. Latitude et longitude changent ensemble,
+        // pour ne jamais mélanger deux positions.
         jdbc.update("""
                 INSERT INTO magasin (enseigne_id, nom, reference_externe, latitude, longitude) VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT (reference_externe) DO UPDATE
-                    SET latitude = COALESCE(magasin.latitude, EXCLUDED.latitude),
-                        longitude = COALESCE(magasin.longitude, EXCLUDED.longitude)
+                    SET latitude = CASE WHEN EXCLUDED.latitude IS NULL THEN magasin.latitude ELSE EXCLUDED.latitude END,
+                        longitude = CASE WHEN EXCLUDED.latitude IS NULL THEN magasin.longitude ELSE EXCLUDED.longitude END
                 """, enseigneId, nom, referenceExterne, latitude, longitude);
         return jdbc.queryForObject("SELECT id FROM magasin WHERE reference_externe = ?", Long.class, referenceExterne);
     }
