@@ -1,8 +1,8 @@
 package fr.miage.kadi.comparaison.domain.algo;
 
-import fr.miage.kadi.comparaison.domain.exception.DonneeInvalideException;
 import fr.miage.kadi.comparaison.domain.model.Compromis;
 import fr.miage.kadi.comparaison.domain.model.Confiance;
+import fr.miage.kadi.comparaison.domain.model.Deplacement;
 import fr.miage.kadi.comparaison.domain.model.FrontDePareto;
 import fr.miage.kadi.comparaison.domain.model.Offre;
 import fr.miage.kadi.comparaison.domain.model.OffreEcartee;
@@ -80,12 +80,9 @@ public final class OuAcheter {
 
     /**
      * 4. Pour chaque offre retenue, l'économie et le détour aller-retour par rapport à la plus proche, et le gain net
-     * si l'utilisateur donne son coût par kilomètre (0 à pied, sa consommation en voiture). Un seul parcours : O(n).
+     * si l'utilisateur dit comment il se déplace (null sinon). Un seul parcours : O(n).
      */
-    public static List<Compromis> compromis(FrontDePareto front, Double coutParKmEuros) {
-        if (coutParKmEuros != null && !(coutParKmEuros >= 0)) {
-            throw new DonneeInvalideException("Un coût par kilomètre est positif ou nul");
-        }
+    public static List<Compromis> compromis(FrontDePareto front, Deplacement deplacement) {
         if (front.retenues().isEmpty()) {
             return List.of();
         }
@@ -93,7 +90,8 @@ public final class OuAcheter {
         return front.retenues().stream().map(offre -> {
             long economie = plusProche.prixCentimes() - offre.prixCentimes();
             int detour = 2 * (offre.distanceHectometres() - plusProche.distanceHectometres());
-            Long gainNet = coutParKmEuros == null ? null : economie - Math.round(detour / 10.0 * coutParKmEuros * 100);
+            Long gainNet = deplacement == null ? null
+                    : economie - Math.round(detour / 10.0 * deplacement.coutParKmEuros() * 100);
             return new Compromis(offre, economie, detour, gainNet);
         }).toList();
     }

@@ -2,6 +2,7 @@ package fr.miage.kadi.comparaison.domain.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import fr.miage.kadi.comparaison.domain.exception.DonneeInvalideException;
 import java.math.BigDecimal;
@@ -43,6 +44,15 @@ class ModeleDeComparaisonTest {
         assertThatThrownBy(() -> new FrontDePareto(List.of(leclerc), List.of(new OffreEcartee(monoprix, lidl))))
                 .isInstanceOf(DonneeInvalideException.class);
         assertThatThrownBy(() -> new OffreEcartee(monoprix, monoprix)).isInstanceOf(DonneeInvalideException.class);
+    }
+
+    @Test
+    void en_voiture_le_cout_par_km_vient_de_la_consommation_et_du_prix_du_litre() {
+        assertThat(Deplacement.enVoiture(5.5, null).coutParKmEuros()).isCloseTo(0.11, within(1e-9)); // 2 € le litre par défaut
+        assertThat(Deplacement.enVoiture(6, 1.80).coutParKmEuros()).isCloseTo(0.108, within(1e-9));
+        assertThat(Deplacement.aPied().coutParKmEuros()).isZero();
+        assertThatThrownBy(() -> Deplacement.enVoiture(0, null)).isInstanceOf(DonneeInvalideException.class);
+        assertThatThrownBy(() -> Deplacement.enVoiture(6, -2.0)).isInstanceOf(DonneeInvalideException.class);
     }
 
     private static Offre offre(String prixEuros) {
